@@ -1,0 +1,22 @@
+Job Title: Junior AI Software Developer
+Location: Pune, India
+
+We are looking for an entry-level developer to help build AI-powered web applications.
+
+Required:
+- Python programming and object-oriented fundamentals
+- REST API integration, JSON, and error handling
+- Experience with Gemini or other large language model APIs
+- Prompt engineering and structured model responses
+- HTML/CSS and JavaScript
+- Git and GitHub version control
+- SQL database fundamentals
+- Building simple interactive web apps using Streamlit or React
+
+Preferred:
+- FastAPI or Flask
+- Docker and cloud deployment
+- Retrieval augmented generation (RAG) and vector databases
+- Automated testing using Pytest
+
+Responsibilities: Build reliable prototypes, troubleshoot API integrations, validate AI outputs, and document projects clearly.

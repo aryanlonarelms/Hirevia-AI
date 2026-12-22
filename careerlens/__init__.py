@@ -1,0 +1,1 @@
+"""Hirevia AI app modules."""
