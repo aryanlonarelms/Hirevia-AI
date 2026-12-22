@@ -7,7 +7,7 @@ import streamlit as st
 
 PDF_DEFAULTS = {"pdf_hash": None, "pdf_name": "", "pdf_text": "", "pdf_pages": 0, "pdf_error": None}
 DEFAULTS = {"analysis": None, "analysis_hash": None, "exports": None, "last_run": 0.0,
-            "pasted_text": "", "generation": 0, **PDF_DEFAULTS}
+            "pasted_text": "", "generation": 0, "proof_report": None, "proof_error": None, **PDF_DEFAULTS}
 
 
 def init_state():

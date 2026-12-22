@@ -16,7 +16,7 @@ def _navigation(results_state: str) -> str:
     else:
         results = link("results", "Results", "Ready to review" if ready else "Outdated", ready)
     return ('<div class="hirevia-caption" style="letter-spacing:1.5px;font-weight:700;margin-bottom:9px">NAVIGATE</div>'
-            f'<nav class="hirevia-nav">{analyze}{results}</nav>')
+            f'<nav class="hirevia-nav">{analyze}{results}{link("proof-lab", "Proof Lab", "Optional", False)}</nav>')
 
 
 def render_sidebar(progress: Progress, model: str, on_reset, results_state: str):

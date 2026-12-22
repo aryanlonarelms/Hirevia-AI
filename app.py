@@ -11,11 +11,13 @@ from careerlens.ai import analyze_resume, get_model_name, AnalysisError  # noqa:
 from careerlens.config import COOLDOWN_SECONDS, MAX_PDF_BYTES, MAX_JOB_CHARS, MAX_RESUME_CHARS, MIN_JOB_CHARS, MIN_RESUME_CHARS  # noqa: E402
 from careerlens.inputs import pdf_to_text, validate_inputs, input_hash, ExtractionError  # noqa: E402
 from careerlens.progress import Progress  # noqa: E402
-from careerlens import session  # noqa: E402
+from careerlens import session, proof_ui  # noqa: E402
+from careerlens.proof_styles import PROOF_CSS  # noqa: E402
 from careerlens.styles import CSS  # noqa: E402
 from careerlens.v2_styles import V2_CSS
 st.markdown(CSS, unsafe_allow_html=True)
 st.markdown(V2_CSS, unsafe_allow_html=True)
+st.markdown(PROOF_CSS, unsafe_allow_html=True)
 session.init_state()
 
 
@@ -114,6 +116,8 @@ def missing_requirements(resume: str, job: str, consent: bool) -> list[str]:
 
 
 ui.render_hero()
+st.markdown('<a class="hv-jump" href="#proof-lab" target="_self">Explore Proof Lab: check a GitHub repository ↓</a>',
+            unsafe_allow_html=True)
 st.subheader("Analyze", anchor="analyze")
 st.caption("Use a text-based resume PDF and paste a relevant job description. Gemini processes submitted text to generate insights.")
 left, right = st.columns(2, gap="large")
@@ -168,6 +172,8 @@ elif results_state == "outdated":
         st.warning(f"Previous results are hidden because the {empty} is empty. Restore the same text to see them, or analyze new inputs.")
 else:
     st.info("Upload or paste a resume and add a job description, then click Analyze Match to see your report.")
+st.divider()
+proof_ui.render_proof_lab()
 progress = Progress(resume_ready=len(resume.strip()) >= MIN_RESUME_CHARS, job_ready=len(job.strip()) >= MIN_JOB_CHARS,
                     analysis_ready=fresh)
 sidebar.render_sidebar(progress, get_model_name(), session.reset_session, results_state)
