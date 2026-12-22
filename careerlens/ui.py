@@ -5,6 +5,8 @@ from careerlens.models import Analysis
 from careerlens.metrics import compute_coverage
 from careerlens import charts
 
+STATUS_CLASS = {"Matched": "is-matched", "Uncertain": "is-uncertain", "Not demonstrated": "is-missing"}
+
 
 def render_hero():
     st.markdown('''<section class="hirevia-hero">
@@ -21,7 +23,7 @@ def _skill_card(s, status):
     category = escape(s.category)
     evidence = escape(s.evidence or "Not found in the uploaded resume")
     explanation = escape(s.explanation)
-    st.markdown(f'''<div class="hirevia-card"><strong>{title}</strong><br/>
+    st.markdown(f'''<div class="hirevia-card {STATUS_CLASS.get(status, "")}"><strong>{title}</strong><br/>
       <span class="hirevia-tag">{escape(s.priority)}</span>
       <span class="hirevia-category">{category}</span>
       <span class="hirevia-status">{escape(status)}</span>
@@ -37,7 +39,7 @@ def render_results(a: Analysis, exports: dict):
     for col, label, value in zip(cols, ["Requirements coverage", "Matched", "Uncertain", "Not demonstrated"],
                                  [f"{m['coverage']}%", m["matched"], m["uncertain"], m["missing"]]):
         with col:
-            st.markdown(f'<div class="hirevia-kpi"><div class="label">{label}</div><div class="number">{value}</div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="hirevia-kpi {STATUS_CLASS.get(label, "")}"><div class="label">{label}</div><div class="number">{value}</div></div>', unsafe_allow_html=True)
     st.markdown("### Match status")
     left, right = st.columns(2)
     with left:
