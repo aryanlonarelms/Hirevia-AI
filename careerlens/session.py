@@ -1,0 +1,46 @@
+"""Session state: defaults, full reset, and keeping resume input across source switches.
+
+Streamlit discards a widget's value whenever the widget is not drawn, so anything
+that must survive switching between "Upload PDF" and "Paste text" is copied here.
+"""
+import streamlit as st
+
+PDF_DEFAULTS = {"pdf_hash": None, "pdf_name": "", "pdf_text": "", "pdf_pages": 0, "pdf_error": None}
+DEFAULTS = {"analysis": None, "analysis_hash": None, "exports": None, "last_run": 0.0,
+            "pasted_text": "", "generation": 0, **PDF_DEFAULTS}
+
+
+def init_state():
+    for key, val in DEFAULTS.items():
+        if key not in st.session_state:
+            st.session_state[key] = val
+
+
+def widget_key(name: str) -> str:
+    """A reset bumps the generation, so every input is rebuilt empty in the browser."""
+    return f"{name}_{st.session_state.generation}"
+
+
+def reset_session():
+    generation = st.session_state.generation + 1
+    last_run = st.session_state.last_run  # keep the cooldown: clearing must not bypass it
+    st.session_state.clear()
+    init_state()
+    st.session_state.generation = generation
+    st.session_state.last_run = last_run
+
+
+def clear_pdf():
+    for key, val in PDF_DEFAULTS.items():
+        st.session_state[key] = val
+
+
+def on_pdf_change(key: str):
+    # Fires only for a user action on the uploader, so an empty value means "removed",
+    # not "hidden because the source was switched".
+    if st.session_state.get(key) is None:
+        clear_pdf()
+
+
+def remember_pasted_text(key: str):
+    st.session_state.pasted_text = st.session_state[key]

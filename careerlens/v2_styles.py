@@ -41,6 +41,7 @@ V2_CSS = """
     --hv-space-6: 28px;
     --hv-space-7: 36px;
     --hv-radius-sm: 6px;
+    --hv-radius-md: 10px;
     --hv-radius-lg: 14px;
     --hv-radius-xl: 24px;
     --hv-shadow-md: 0 10px 26px rgba(0, 0, 0, .28);
@@ -239,6 +240,32 @@ V2_CSS = """
     color: var(--hv-text-muted) !important;
 }
 
+.hirevia-nav a,
+.hirevia-nav .locked {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--hv-space-4);
+    min-height: 44px;
+    padding: 12px 15px;
+    margin-bottom: 7px;
+    border: 1px solid transparent;
+    border-radius: var(--hv-radius-md);
+}
+
+.hirevia-nav small { color: var(--hv-text-muted); font-size: .72rem; }
+.hirevia-nav a.current { background: #54202f; border-color: #812b40 !important; color: #fff !important; }
+.hirevia-nav a.current small { color: #ffd5dc; }
+.hirevia-nav .locked { color: #a99ea0; border: 1px dashed var(--hv-border); cursor: default; }
+
+a.hv-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--hv-focus) !important;
+    font-weight: 600;
+}
+
 .hirevia-nav a {
     transition:
         background-color var(--hv-fast) var(--hv-ease),
@@ -263,7 +290,7 @@ V2_CSS = """
         box-shadow: 0 8px 22px rgba(214, 46, 72, .22);
     }
 
-    .hirevia-nav a:not(.active):hover {
+    .hirevia-nav a:not(.current):hover {
         background: var(--hv-surface-2);
         border-color: var(--hv-border);
     }
@@ -323,6 +350,32 @@ V2_CSS = """
     .hirevia-hero { padding: var(--hv-space-5) 18px; }
     .hirevia-hero p { font-size: .92rem; }
     .hirevia-card { padding: 14px; }
+}
+
+/* Narrow screens: wrap the result tabs so none, including Export, sits off-screen */
+@media (max-width: 768px) {
+    .st-key-hv_details [role="tablist"] {
+        flex-wrap: wrap;
+        gap: var(--hv-space-4) 8px;
+        height: auto;
+        overflow: visible;
+    }
+
+    .st-key-hv_details [data-testid="stTab"] {
+        height: auto;
+        min-height: 44px;
+        padding: 6px 14px;
+        border: 1px solid var(--hv-border);
+        border-radius: var(--hv-radius-md);
+    }
+
+    .st-key-hv_details [data-testid="stTab"][aria-selected="true"] {
+        background: #54202f;
+        border-color: #812b40;
+    }
+
+    .st-key-hv_details [data-testid="stTab"][aria-selected="true"] p { color: #fff; }
+    .st-key-hv_details .react-aria-SelectionIndicator { display: none; }
 }
 
 /* Status tiles become rows (label left, number right) when their own panel is
