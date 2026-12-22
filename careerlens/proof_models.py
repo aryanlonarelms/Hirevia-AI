@@ -23,8 +23,16 @@ class LanguageShare(Frozen):
     percent: float = Field(ge=0, le=100)
 
 
+class SourceFile(Frozen):
+    """A Python blob as listed in the tree. `path` is the original, unmodified path."""
+    path: str
+    sha: str
+    size: int = Field(ge=0)
+    mode: str
+
+
 class TreeSummary(Frozen):
-    """Derived from file names alone. File contents are never downloaded."""
+    """Built from the tree listing alone; no file is downloaded to make it."""
     available: bool = True
     truncated: bool = False
     total_files: int = 0
@@ -35,6 +43,7 @@ class TreeSummary(Frozen):
     tests: list[str] = Field(default_factory=list)
     dependencies: list[str] = Field(default_factory=list)
     ci: list[str] = Field(default_factory=list)
+    python_files: list[SourceFile] = Field(default_factory=list)
 
     @property
     def complete(self) -> bool:

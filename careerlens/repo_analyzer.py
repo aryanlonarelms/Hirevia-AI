@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from pathlib import PurePosixPath
 
 from careerlens import github_client as gh
-from careerlens.proof_models import LanguageShare, RepoRef, RepoReport, TreeSummary
+from careerlens.proof_models import LanguageShare, RepoRef, RepoReport, SourceFile, TreeSummary
 
 MAX_LISTED_FILES = 2000
+MAX_PYTHON_FILES = 3000
+MAX_PATH_CHARS = 400
 
 SOURCE_SUFFIXES = frozenset(
     ".py .ipynb .js .jsx .mjs .cjs .ts .tsx .vue .svelte .html .css .scss .java .kt .scala .c .h .cpp .cc .cxx "
@@ -33,9 +35,18 @@ def clean(value, limit: int = 300) -> str:
     return " ".join(visible.split())[:limit]
 
 
+def _python_file(entry: dict) -> SourceFile | None:
+    """Keep what is needed to read a .py blob later. Entries without valid identifiers are left out."""
+    path, sha, size, mode = (entry.get(key) for key in ("path", "sha", "size", "mode"))
+    if (path.lower().endswith(".py") and len(path) <= MAX_PATH_CHARS and isinstance(sha, str)
+            and _SHA.fullmatch(sha) and isinstance(size, int) and size >= 0 and isinstance(mode, str)):
+        return SourceFile(path=path, sha=sha, size=size, mode=mode)
+    return None
+
+
 def summarize_tree(entries: list, truncated: bool = False) -> TreeSummary:
     files, dirs, source = [], 0, 0
-    readme, tests, dependencies, ci = [], [], [], []
+    readme, tests, dependencies, ci, python_files = [], [], [], [], []
     for entry in entries:
         if entry.get("type") == "tree":
             dirs += 1
@@ -44,6 +55,8 @@ def summarize_tree(entries: list, truncated: bool = False) -> TreeSummary:
         raw = entry["path"]
         path, shown = PurePosixPath(raw), clean(raw, 400)
         files.append(shown)
+        if candidate := _python_file(entry):
+            python_files.append(candidate)
         folders = [part.lower() for part in path.parts[:-1]]
         if IGNORED_DIRS.intersection(folders):
             continue
@@ -62,7 +75,8 @@ def summarize_tree(entries: list, truncated: bool = False) -> TreeSummary:
             ci.append(shown)
     return TreeSummary(truncated=truncated, total_files=len(files), total_dirs=dirs, source_files=source,
                        files=sorted(files, key=str.lower)[:MAX_LISTED_FILES],
-                       readme=sorted(readme, key=len), tests=tests, dependencies=sorted(dependencies, key=len), ci=ci)
+                       readme=sorted(readme, key=len), tests=tests, dependencies=sorted(dependencies, key=len), ci=ci,
+                       python_files=python_files[:MAX_PYTHON_FILES])
 
 
 def language_shares(data: dict) -> list[LanguageShare]:

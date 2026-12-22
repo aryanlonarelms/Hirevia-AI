@@ -70,7 +70,44 @@ PROOF_CSS = """
 .pl-loading i:nth-of-type(3) { width: 55%; }
 @keyframes plShimmer { to { background-position: -200% 0; } }
 
+.st-key-pl_evidence { animation: hvReveal .45s var(--hv-ease) backwards; }
+
+.pl-tech { margin-bottom: 2px; }
+.pl-counters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pl-counters div, .pl-absent {
+    background: var(--hv-surface-1);
+    border: 1px solid var(--hv-border);
+    border-radius: var(--hv-radius-lg);
+    padding: 12px var(--hv-space-4);
+}
+.pl-counters strong { display: block; font-size: 1.5rem; color: var(--hv-text); }
+.pl-counters span, .pl-absent p { color: var(--hv-text-muted); font-size: .82rem; }
+.pl-absent strong { color: var(--hv-text); }
+.pl-absent p { margin: 4px 0 0; }
+
+.pl-findings, .pl-skips { margin: 0 !important; padding: 0 !important; list-style: none; overflow-wrap: anywhere; }
+.pl-skips li { color: var(--hv-text-muted); font-size: .84rem; margin: 0 !important; padding: 3px 0; }
+.pl-findings li { margin: 0 !important; padding: 12px 0; border-top: 1px solid var(--hv-border); }
+.pl-findings li:first-child { border-top: 0; }
+.pl-op { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.pl-op span, .pl-where { color: var(--hv-text-muted); font-size: .76rem; }
+.pl-findings p { margin: 6px 0; color: var(--hv-text-muted); font-size: .86rem; }
+a.pl-source {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--hv-border-strong);
+    border-radius: var(--hv-radius-md);
+    color: var(--hv-text) !important;
+    text-decoration: none !important;
+    font-size: .84rem;
+    font-weight: 600;
+}
+a.pl-source:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: 2px; }
+
 @media (hover: hover) and (pointer: fine) {
+    a.pl-source:hover { background: #54202f; }
     .pl-facts > div, .pl-signal { transition: transform var(--hv-base) var(--hv-ease), background-color var(--hv-base); }
     .pl-facts > div:hover, .pl-signal:hover { transform: translateY(-2px); background: var(--hv-surface-2); }
     .stFormSubmitButton button:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(214, 46, 72, .22); }
@@ -87,7 +124,7 @@ PROOF_CSS = """
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .st-key-pl_report, .pl-loading i { animation: none !important; }
+    .st-key-pl_report, .st-key-pl_evidence, .pl-loading i { animation: none !important; }
     .pl-facts > div, .pl-signal, .stFormSubmitButton button { transition: none !important; transform: none !important; }
 }
 </style>

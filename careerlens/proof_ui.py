@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from careerlens import charts, session
+from careerlens.evidence_ui import render_source_evidence
 from careerlens.github_client import GitHubError, MAX_URL_CHARS, parse_repo_url
 from careerlens.proof_models import RepoReport, TreeSummary
 from careerlens.repo_analyzer import analyze_repository
@@ -116,6 +117,8 @@ def _render_report(r: RepoReport):
                 st.code("\n".join(r.tree.files[:MAX_TREE_LINES]), language=None, height=360)
                 if r.tree.total_files > MAX_TREE_LINES:
                     st.caption(f"Showing the first {MAX_TREE_LINES:,} paths.")
+        if r.tree.available:
+            render_source_evidence(r)
     st.caption(f"Fetched {r.fetched_at:%d %b %Y %H:%M} UTC; results are cached for 10 minutes. These are facts "
                "about a public repository. They do not show who wrote the code or how proficient anyone is.")
 
@@ -123,6 +126,8 @@ def _render_report(r: RepoReport):
 def _analyze(url: str):
     st.session_state.proof_report = None
     st.session_state.proof_error = None
+    st.session_state.source_result = None  # evidence belongs to one repository
+    st.session_state.source_error = None
     loading = st.empty()
     loading.html('<div class="pl-loading" role="status"><span>Reading public repository data…</span>'
                  '<i></i><i></i><i></i></div>')

@@ -1,4 +1,6 @@
 """Mocked GitHub responses. No test in this project touches the network."""
+import base64
+import hashlib
 import io
 import json
 from email.message import Message
@@ -26,6 +28,25 @@ def repo_payloads(**meta):
             blob("README.md"), blob("requirements.txt"), blob("src/app.py"), blob("tests/test_app.py"),
             blob(".github/workflows/ci.yml"), blob("node_modules/pkg/index.js")]},
     }
+
+
+def git_sha(content: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest()
+
+
+def blob_payload(content: bytes) -> dict:
+    return {"sha": git_sha(content), "size": len(content), "encoding": "base64",
+            "content": base64.encodebytes(content).decode()}
+
+
+def source_routes(files: dict, **meta) -> dict:
+    """Routes for a repository whose tree and blobs hold `files` (path -> bytes)."""
+    routes = repo_payloads(**meta)
+    routes["/git/trees"] = {"truncated": False, "tree": [
+        {"path": path, "type": "blob", "mode": "100644", "sha": git_sha(content), "size": len(content)}
+        for path, content in files.items()]}
+    routes["/git/blobs"] = {git_sha(content): blob_payload(content) for content in files.values()}
+    return routes
 
 
 class Response(io.BytesIO):
@@ -61,7 +82,10 @@ class FakeGitHub:
         suffix = "/" + parts[2] if len(parts) > 2 else ""
         if suffix.startswith("/git/trees"):
             suffix = "/git/trees"
-        value = self.routes[suffix]
+        if suffix.startswith("/git/blobs/"):
+            value = self.routes["/git/blobs"][suffix.rsplit("/", 1)[1]]
+        else:
+            value = self.routes[suffix]
         if isinstance(value, BaseException):
             raise value
         body = value if isinstance(value, bytes) else json.dumps(value).encode()
