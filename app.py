@@ -12,8 +12,9 @@ from careerlens.config import COOLDOWN_SECONDS, MAX_PDF_BYTES, MAX_JOB_CHARS, MA
 from careerlens.inputs import pdf_to_text, validate_inputs, input_hash, ExtractionError  # noqa: E402
 from careerlens.progress import Progress  # noqa: E402
 from careerlens.styles import CSS  # noqa: E402
-
+from careerlens.v2_styles import V2_CSS
 st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(V2_CSS, unsafe_allow_html=True)
 DEFAULTS = {"analysis": None, "analysis_hash": None, "exports": None, "last_run": 0.0,
             "pdf_hash": None, "pdf_text": "", "pdf_pages": 0, "pdf_error": None}
 for key, val in DEFAULTS.items():
