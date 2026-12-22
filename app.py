@@ -4,7 +4,7 @@ import time
 
 import streamlit as st
 
-st.set_page_config(page_title="Hirevia AI | Resume & Job Match Analyzer", page_icon="🎯", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Hirevia AI | Resume & Job Match Analyzer", page_icon="🎯", layout="wide", initial_sidebar_state="auto")
 
 from careerlens import sidebar, ui, report  # noqa: E402
 from careerlens.ai import analyze_resume, get_model_name, AnalysisError  # noqa: E402
@@ -97,13 +97,17 @@ with st.expander("Privacy and data use", expanded=False):
              "This app does not save uploads to a persistent database. Avoid uploading sensitive identity documents. "
              "Review Google's applicable data-handling terms before use.")
 consent = st.checkbox("I agree to send the supplied resume and job description to Gemini for AI analysis.")
-if st.button("✦ Analyze Match", type="primary", use_container_width=True, disabled=not (resume.strip() and job.strip() and consent)):
-    try:
-        run_analysis(resume, job)
-    except (AnalysisError, ValueError) as exc:
-        st.error(str(exc))
-    except Exception:
-        st.error("Report generation failed unexpectedly. Try again with shorter text.")
+analyze_clicked = st.button("✦ Analyze Match", type="primary", width="stretch", disabled=not (resume.strip() and job.strip() and consent))
+# Always present, so status messages never shift the results below and replay their reveal.
+feedback = st.container()
+if analyze_clicked:
+    with feedback:
+        try:
+            run_analysis(resume, job)
+        except (AnalysisError, ValueError) as exc:
+            st.error(str(exc))
+        except Exception:
+            st.error("Report generation failed unexpectedly. Try again with shorter text.")
 
 st.divider()
 st.subheader("Results", anchor="results")

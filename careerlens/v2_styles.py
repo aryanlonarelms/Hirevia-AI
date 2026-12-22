@@ -24,16 +24,16 @@ V2_CSS = """
     --hv-crimson-end: #cf2f4a;
     --hv-focus: #ffb3c0;
 
-    /* Requirement status */
+    /* Requirement status (keep *-line in sync with charts.py) */
     --hv-matched-bg: #104b39;
     --hv-matched-text: #9eeacc;
     --hv-matched-line: #2fa37c;
     --hv-uncertain-bg: #4d3910;
     --hv-uncertain-text: #ffd88a;
-    --hv-uncertain-line: #d39a2c;
+    --hv-uncertain-line: #c98d1f;
     --hv-missing-bg: #2f384c;
     --hv-missing-text: #c6d3ee;
-    --hv-missing-line: #7f90b5;
+    --hv-missing-line: #6d8bd0;
 
     /* Spacing, shape, depth */
     --hv-space-4: 16px;
@@ -108,10 +108,8 @@ V2_CSS = """
 }
 
 .hirevia-card p { color: var(--hv-text-muted); line-height: 1.55; }
-.hirevia-kpi { margin-bottom: var(--hv-space-4); }
 .hirevia-kpi .label { color: var(--hv-text-muted); }
 .hirevia-kpi .number { color: var(--hv-text); font-variant-numeric: tabular-nums; }
-.hirevia-summary { border-radius: var(--hv-radius-lg); overflow-wrap: anywhere; }
 
 .hirevia-tag,
 .hirevia-category,
@@ -142,13 +140,85 @@ V2_CSS = """
 .hirevia-card[class*="is-"],
 .hirevia-kpi[class*="is-"] { border-left: 3px solid var(--hv-status-line); }
 
-.hirevia-card[class*="is-"] .hirevia-status {
+[class*="is-"] > .hirevia-status {
     background: var(--hv-status-bg);
     color: var(--hv-status-text);
     font-weight: 600;
 }
 
-/* ---------- 4. Buttons and navigation ---------- */
+/* ---------- 4. Results dashboard ---------- */
+[data-testid="stMarkdownContainer"] h4 { font-size: 1.05rem; }
+
+.st-key-hv_overview {
+    padding: var(--hv-space-6);
+    background:
+        radial-gradient(ellipse at 0% 0%, rgba(214, 46, 72, .16), transparent 55%),
+        var(--hv-surface-1);
+    border: 1px solid var(--hv-border);
+    border-radius: var(--hv-radius-xl);
+    box-shadow: var(--hv-shadow-lg);
+}
+
+.st-key-hv_insights { padding: var(--hv-space-5) 0; }
+
+.hv-headline {
+    color: var(--hv-text);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -.03em;
+}
+
+[data-testid="stMarkdownContainer"] .hv-lead {
+    max-width: 68ch;
+    margin: var(--hv-space-4) 0 var(--hv-space-5);
+    color: var(--hv-text-muted);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.hv-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--hv-space-4);
+    margin-bottom: var(--hv-space-4);
+}
+
+.hv-stats .hirevia-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    padding: 14px var(--hv-space-4);
+    background: var(--hv-surface-2);
+}
+
+[data-testid="stMarkdownContainer"] .hv-gaps {
+    margin: 0 0 var(--hv-space-5);
+    padding: 0;
+    list-style: none;
+}
+
+[data-testid="stMarkdownContainer"] .hv-gaps li {
+    margin: 0;
+    padding: 14px 0 14px var(--hv-space-4);
+    border-left: 3px solid var(--hv-status-line);
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stMarkdownContainer"] .hv-gaps li + li { margin-top: 10px; }
+
+.hv-gaps .hirevia-status {
+    margin-left: 0;
+    background: var(--hv-status-bg);
+    color: var(--hv-status-text);
+    font-weight: 600;
+}
+
+.hv-gap-name { color: var(--hv-text); font-size: 1.05rem; font-weight: 650; }
+[data-testid="stMarkdownContainer"] .hv-gaps p { margin: 10px 0 0; color: var(--hv-text-muted); font-size: .9rem; line-height: 1.55; }
+
+/* ---------- 5. Buttons and navigation ---------- */
 .stButton button,
 .stDownloadButton button {
     min-height: 44px;
@@ -202,7 +272,7 @@ V2_CSS = """
 .stButton button:active:not(:disabled),
 .stDownloadButton button:active:not(:disabled) { transform: translateY(0); }
 
-/* ---------- 5. Keyboard focus ---------- */
+/* ---------- 6. Keyboard focus ---------- */
 [data-testid="stAppViewContainer"] a:focus-visible,
 [data-testid="stAppViewContainer"] button:focus-visible,
 [data-testid="stAppViewContainer"] summary:focus-visible,
@@ -219,19 +289,14 @@ V2_CSS = """
 [data-testid="stAppViewContainer"] [role="tab"]:focus-visible,
 [data-testid="stAppViewContainer"] textarea:focus-visible { outline-offset: -3px; }
 
-/* ---------- 6. Responsive layout ---------- */
+/* ---------- 7. Responsive layout ---------- */
 
-/* Tablet: KPI row becomes 2 x 2 */
+/* Tablet */
 @media (max-width: 1024px) {
     .hirevia-hero { padding: var(--hv-space-6); }
-
-    [data-testid="stHorizontalBlock"]:has(.hirevia-kpi) { flex-wrap: wrap; }
-
-    [data-testid="stHorizontalBlock"]:has(.hirevia-kpi) > [data-testid="stColumn"] {
-        flex: 1 1 calc(50% - 1rem) !important;
-        width: calc(50% - 1rem) !important;
-        min-width: calc(50% - 1rem) !important;
-    }
+    .st-key-hv_overview { padding: var(--hv-space-5); }
+    .hv-stats { gap: 10px; }
+    .hv-stats .hirevia-kpi { padding: 12px; }
 }
 
 /* Large phone / small tablet: inputs and charts stack */
@@ -241,9 +306,9 @@ V2_CSS = """
         padding-right: var(--hv-space-4) !important;
     }
 
-    [data-testid="stHorizontalBlock"]:not(:has(.hirevia-kpi)) { flex-wrap: wrap; }
+    [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
 
-    [data-testid="stHorizontalBlock"]:not(:has(.hirevia-kpi)) > [data-testid="stColumn"] {
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
         flex: 1 1 100% !important;
         width: 100% !important;
         min-width: 100% !important;
@@ -257,13 +322,42 @@ V2_CSS = """
 @media (max-width: 480px) {
     .hirevia-hero { padding: var(--hv-space-5) 18px; }
     .hirevia-hero p { font-size: .92rem; }
-    .hirevia-summary { padding: 14px var(--hv-space-4); }
     .hirevia-card { padding: 14px; }
-    .hirevia-kpi { padding: 14px; min-height: 92px; }
-    .hirevia-kpi .number { font-size: 1.65rem; }
 }
 
-/* ---------- 7. Motion ---------- */
+/* Status tiles become rows (label left, number right) when their own panel is
+   narrow, which depends on the sidebar as well as the window */
+.hv-stats-wrap { container-type: inline-size; }
+
+@container (max-width: 440px) {
+    .hv-stats { grid-template-columns: 1fr; }
+    .hv-stats .hirevia-kpi { flex-direction: row; align-items: center; }
+    .hv-stats .hirevia-kpi .label { margin: 0; font-size: .92rem; }
+    .hv-stats .hirevia-kpi .number { font-size: 1.5rem; line-height: 1.2; }
+}
+
+/* Touch screens: comfortable tap targets */
+@media (pointer: coarse) {
+    [data-testid="stTabs"] [role="tab"],
+    [data-testid="stRadio"] label,
+    [data-testid="stCheckbox"] label,
+    [data-testid="stExpander"] summary { min-height: 44px; }
+
+    [data-testid="stRadio"] label,
+    [data-testid="stCheckbox"] label { align-items: center; }
+}
+
+/* ---------- 8. Motion ---------- */
+
+/* Fill mode is backwards, not both: a leftover transform would trap
+   Streamlit's fullscreen chart view inside the panel. */
+.st-key-hv_overview,
+.st-key-hv_insights,
+.st-key-hv_details { animation: hvReveal .5s var(--hv-ease) backwards; }
+
+.st-key-hv_insights { animation-delay: 120ms; }
+.st-key-hv_details { animation-delay: 240ms; }
+
 @keyframes hvReveal {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
@@ -276,7 +370,10 @@ V2_CSS = """
 
 @media (prefers-reduced-motion: reduce) {
     .hirevia-hero,
-    .hirevia-hero::before { animation: none !important; }
+    .hirevia-hero::before,
+    .st-key-hv_overview,
+    .st-key-hv_insights,
+    .st-key-hv_details { animation: none !important; }
 
     .hirevia-card,
     .hirevia-kpi,
