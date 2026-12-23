@@ -124,17 +124,22 @@ def _render_negated(skills: ResumeSkills):
     st.html(f'<div class="pl-negated"><p>Not counted as claims, going by how your resume words them:</p><ul>{items}</ul></div>')
 
 
-def render_claim_verification(report: RepoReport | None, analysis: SourceAnalysis | None, waiting: str):
-    """Called inside the Proof Lab fragment. `analysis` is only the evidence currently on screen."""
+def render_claim_verification(report: RepoReport | None, analysis: SourceAnalysis | None,
+                              waiting: str) -> ResumeSkills | None:
+    """Called inside the Proof Lab fragment. `analysis` is only the evidence currently on screen.
+
+    Returns the skills read from the current resume, or None when there is no resume.
+    """
     with st.container(key="pl_claims"):
         st.subheader("Resume Claim Verification", anchor="claim-verification")
         st.caption("Compares technologies named in your resume with evidence in the analyzed code. It runs inside "
                    "this app: no Gemini call and no extra GitHub request.")
         resume = session.active_resume()  # read from state, so a fragment rerun sees the current text
         skills = extract_skills(resume) if resume.strip() else ResumeSkills()
+        current = skills if resume.strip() else None
         if analysis is None or report is None or not resume.strip():
             _render_waiting(resume, skills, report, analysis, waiting)
-            return
+            return current
 
         eligible = len(eligible_files(report.tree.python_files))
         named = _count(len(skills.claimed), "technology", "technologies")
@@ -159,3 +164,4 @@ def render_claim_verification(report: RepoReport | None, analysis: SourceAnalysi
         _render_negated(skills)
         st.caption("This compares names in your resume with code in the files you chose. It does not show who wrote "
                    "the code, how skilled or experienced anyone is, or whether a statement is true or false.")
+        return current

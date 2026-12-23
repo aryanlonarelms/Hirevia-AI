@@ -65,6 +65,17 @@ Technologies detected in the code but not claimed in the resume are listed separ
 - Skills clearly ruled out or only planned ("no experience with Java", "want to learn Kubernetes") are listed as not counted. This is pattern-based, so unusual wording can be missed; check the excerpts.
 - Only English wording is understood, and a skill not in the catalog is not reported at all.
 
+## Interactive Evidence Graph
+
+After **Analyze Source Code**, turn on **Show evidence graph** in Proof Lab. Technologies are on the left and analyzed files on the right.
+
+- A solid green line means a use was traced in that file; a dashed amber line means it is only imported there.
+- Choose a technology (from the list or by selecting its point) to focus on it, and filter by evidence type.
+- **Connections as a list** gives the same information for keyboard and screen reader use, with paths, line numbers, explanations and commit-pinned links.
+- A resume is optional. ◆ marks a technology your resume names; a resume mention never creates a line.
+
+Lines come only from analyzer findings in the selected files. The graph says nothing about who wrote the code or how skilled anyone is. It makes no Gemini call and no extra GitHub request.
+
 ## Tests
 
 ```powershell
@@ -91,6 +102,7 @@ Deploy using [Streamlit Community Cloud](https://share.streamlit.io/), choose `a
 - `careerlens/github_client.py`, `repo_analyzer.py`, `proof_models.py`, `proof_ui.py`, `proof_styles.py`: Proof Lab.
 - `careerlens/source_fetcher.py`, `code_analyzer.py`, `evidence_rules.py`, `source_intelligence.py`, `evidence_models.py`, `evidence_ui.py`: source code evidence.
 - `careerlens/skill_catalog.py`, `resume_skills.py`, `claim_verification.py`, `claim_models.py`, `claim_ui.py`: resume claim verification.
+- `careerlens/graph_data.py`, `graph_ui.py`: interactive evidence graph.
 - `careerlens/session.py`: session state and reset.
 - `tests/`: automated tests.
 - `.streamlit/config.toml`: app theme + upload limit.
