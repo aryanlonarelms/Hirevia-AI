@@ -105,6 +105,15 @@ Work through five questions one at a time. The timer is a reminder. It never sub
 **Save & next** keeps your answer in this session. Leave the answer blank to skip. You can review saved answers
 after the last question. Skipped or unevaluated answers have no score.
 
+The dashboard shows how many questions were evaluated out of the full interview. The practice score uses
+all four raw marks from each evaluated answer, weighted equally, and rounds the final percentage once
+(half up). With no evaluations, the score is **Unscored**. A measured zero is displayed as **0%**.
+Practice tips use the marks and the first skipped or saved question. They describe this session only.
+
+**Download interview report (PDF)** creates a one-page summary in memory with the topic, difficulty,
+question categories, statuses, marks and suggested exercises. It omits answer text, free-form model feedback,
+repository details and resume data. The dashboard and PDF use no extra API calls.
+
 Each question starts with consent off. **Evaluate my answer** sends only that question's practice payload
 as described above. Navigation, timing, review and restart make no GitHub or Gemini requests.
 Changing modes, difficulty, technology, resume or evidence, hiding practice, discarding the mock or clearing

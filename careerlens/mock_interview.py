@@ -10,7 +10,9 @@ import streamlit as st
 from careerlens import session
 from careerlens.answer_models import Evaluation
 from careerlens.answer_ui import _feedback_html, render_answer_editor
+from careerlens.interview_dashboard import render_dashboard
 from careerlens.interview_questions import Question
+from careerlens.interview_summary import summarize
 
 TARGETS = {"Off": 0, "1 min": 60, "2 min": 120, "3 min": 180}
 
@@ -57,14 +59,17 @@ def _clock(turn: str):
 
 
 def _review(run: Interview, questions: list[Question]):
-    answered = sum(bool(r.answer.strip()) for r in run.responses)
-    reviewed = sum(r.feedback is not None for r in run.responses)
-    st.progress(1.0, text=f"Interview complete · {len(questions)} of {len(questions)}")
-    st.success(f"{answered} answered · {len(questions) - answered} skipped · {reviewed} evaluated")
-    for number, (question, reply) in enumerate(zip(questions, run.responses), 1):
-        status = "Saved" if reply.answer.strip() else "Skipped"
-        if reply.feedback is not None:
-            status = "Evaluated"
+    summary = summarize(questions[0].technology, questions[0].level, [
+        (q.category, bool(r.answer.strip()), r.feedback)
+        for q, r in zip(questions, run.responses, strict=True)
+    ])
+    total = len(questions)
+    st.progress(1.0, text=f"Interview complete · {total} of {total}")
+    st.success(f"{summary.answered} answered · {total - summary.answered} skipped · {summary.evaluated} evaluated")
+    render_dashboard(summary, run.run_id)
+    st.markdown("#### Question review")
+    for number, (question, reply, turn) in enumerate(zip(questions, run.responses, summary.turns), 1):
+        status = turn.status if turn.percent is None else f"Evaluated · {turn.percent}%"
         with st.expander(f"Q{number} · {question.category} · {status}"):
             st.text(question.text)
             if reply.answer.strip():
