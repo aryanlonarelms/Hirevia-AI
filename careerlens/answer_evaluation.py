@@ -7,10 +7,10 @@ import json
 import re
 
 from google import genai
-from google.genai import types
 from pydantic import ValidationError
 
 from careerlens import ai
+from careerlens.ai import _http_options
 from careerlens.answer_models import Evaluation
 from careerlens.interview_questions import Question
 
@@ -64,30 +64,6 @@ def request_payload(question: Question, answer: str) -> str:
                        "candidate_answer": answer}, ensure_ascii=False, indent=2)
 
 
-def _http_options() -> types.HttpOptions:
-    """One request per submission. The SDK retries 429 and 5xx by default, and rewrites attempts=0 to one
-    retry, so retrying is also limited to a status that does not occur."""
-    return types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=0, http_status_codes=[599]))
-
-
-def _describe(error: Exception) -> str:
-    """A safe message. The SDK's own text is never shown."""
-    status, kind = getattr(error, "status_code", None), type(error).__name__
-    if "Timeout" in kind:
-        return f"Gemini did not reply within {TIMEOUT_SECONDS} seconds. Submit again to retry."
-    if "Connection" in kind:
-        return "Gemini could not be reached. Check the connection, then submit again."
-    if status == 429:
-        return "Gemini's rate limit or quota was reached. Wait a while, then submit again."
-    if status in (401, 403):
-        return "Gemini rejected the API key, or the key has no access to this model."
-    if status in (400, 404):
-        return "Gemini rejected the request. Check the API key and the configured model."
-    if isinstance(status, int) and status >= 500:
-        return "Gemini is having trouble right now. Try again shortly."
-    return "The Gemini request could not be completed. Submit again to retry."
-
-
 def evaluate_answer(question: Question, answer: str) -> Evaluation:
     """Sends one request. Raises EvaluationError instead of ever making up a result."""
     if not answer.strip() or len(answer) > MAX_ANSWER_CHARS:
@@ -96,19 +72,19 @@ def evaluate_answer(question: Question, answer: str) -> Evaluation:
     if not key or key == "PASTE_YOUR_GEMINI_KEY_HERE":
         raise EvaluationError("No Gemini API key found. Add GEMINI_API_KEY to .streamlit/secrets.toml.")
     try:
-        client = genai.Client(api_key=key, http_options=_http_options())
-        response = client.interactions.create(
-            model=ai.get_model_name(),
-            system_instruction=INSTRUCTIONS.replace("{criteria}", LEVEL_CRITERIA[question.level]),
-            input=request_payload(question, answer),
-            response_format={"type": "text", "mime_type": "application/json",
-                             "schema": Evaluation.model_json_schema()},
-            store=False, automatic_continuation=False, timeout=TIMEOUT_SECONDS)
-        text = response.output_text or ""
+        with genai.Client(api_key=key, http_options=_http_options()) as client:
+            response = client.interactions.create(
+                model=ai.get_model_name(),
+                system_instruction=INSTRUCTIONS.replace("{criteria}", LEVEL_CRITERIA[question.level]),
+                input=request_payload(question, answer),
+                response_format={"type": "text", "mime_type": "application/json",
+                                 "schema": Evaluation.model_json_schema()},
+                store=False, automatic_continuation=False, timeout=TIMEOUT_SECONDS)
+            text = response.output_text or ""
     except Exception as error:
-        raise EvaluationError(_describe(error)) from error
+        raise EvaluationError(ai.describe_error(error, TIMEOUT_SECONDS)) from None
     try:
         return Evaluation.model_validate_json(re.sub(r"^\s*```(?:json)?|```\s*$", "", text))
-    except ValidationError as error:
+    except ValidationError:
         raise EvaluationError("Gemini's feedback was incomplete, badly formed or had a score outside 0 to 10, "
-                              "so no scores are shown. Submit again to retry.") from error
+                              "so no scores are shown. Submit again to retry.") from None
