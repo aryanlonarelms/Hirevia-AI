@@ -137,16 +137,42 @@ class MockInterviewTests(unittest.TestCase):
         self.assertEqual(self.at.text_area[0].value, "in progress")
         self.evaluate.assert_not_called()
 
-    def test_time_target_is_advisory(self):
+    @patch.object(mock_interview, "_countdown")
+    def test_time_target_is_advisory(self, timer):
         with patch.object(mock_interview, "monotonic", return_value=100) as clock:
             self.start(timer=True)
-            self.assertTrue(any("1:00" in item.value for item in self.at.caption))
+            timer.assert_called_with(key=self.current().turn + "_clock", data={"remaining_ms": 60000})
+            first_turn = self.current().turn
+            clock.return_value = 114.25
+            self.write("draft")
+            timer.assert_called_with(key=first_turn + "_clock", data={"remaining_ms": 45750})
+            timer.reset_mock()
             clock.return_value = 162
             self.write("still here")
+            timer.assert_not_called()
             self.assertTrue(any("Time target reached" in item.value for item in self.at.caption))
             self.assertEqual(self.current().responses, [])
             self.click("Save & next")
-            self.assertTrue(any("1:00" in item.value for item in self.at.caption))
+            self.assertNotEqual(self.current().turn, first_turn)
+            timer.assert_called_with(key=self.current().turn + "_clock", data={"remaining_ms": 60000})
+        self.evaluate.assert_not_called()
+
+    @patch.object(mock_interview, "_countdown")
+    def test_each_skip_has_its_own_timer_and_review_has_none(self, timer):
+        self.start(timer=True)
+        turns = set()
+        for _ in range(4):
+            turns.add(timer.call_args.kwargs["key"])
+            self.click("Skip question")
+        turns.add(timer.call_args.kwargs["key"])
+        self.assertEqual(len(turns), 5)
+        self.click("Skip & finish")
+        # The button click still executes the final question before rerunning.
+        timer.reset_mock()
+        self.at.run()
+        self.assertFalse(self.at.exception)
+        timer.assert_not_called()
+        self.assertEqual(len(self.current().responses), 5)
         self.evaluate.assert_not_called()
 
     def test_context_change_clears_old_mock(self):

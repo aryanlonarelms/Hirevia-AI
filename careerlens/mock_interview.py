@@ -45,17 +45,40 @@ def clear_mock():
     st.session_state.pop("mock_evaluation", None)
 
 
-@st.fragment(run_every=1)
-def _clock(turn: str):
-    # Only this caption refreshes. An old timer must never draw over another turn.
-    run = st.session_state.get("mock_interview")
-    if not run or run.turn != turn:
-        return
-    left = ceil(run.started + run.target_seconds - monotonic())
-    if left > 0:
-        st.caption(f"Time remaining · {left // 60}:{left % 60:02d}")
-    else:
+# Only a duration reaches the browser. Ticks never rerun Python or submit a form.
+_countdown = st.components.v2.component(
+    "hirevia_countdown",
+    html='<div role="timer" style="font-size:0.9rem;font-variant-numeric:tabular-nums"></div>',
+    js="""
+    export default function ({ parentElement, data }) {
+        const label = parentElement.querySelector('[role="timer"]');
+        const end = performance.now() + data.remaining_ms;
+        let handle;
+        function tick() {
+            const ms = end - performance.now();
+            if (ms <= 0) {
+                label.textContent = "Time target reached. Finish at your own pace.";
+                return;
+            }
+            const seconds = Math.ceil(ms / 1000);
+            const tail = String(seconds % 60).padStart(2, "0");
+            label.textContent = `Time remaining · ${Math.floor(seconds / 60)}:${tail}`;
+            handle = setTimeout(tick, ms - (seconds - 1) * 1000 + 5);
+        }
+        tick();
+        return () => clearTimeout(handle);
+    }
+    """,
+)
+
+
+def _clock(run: Interview):
+    # A normal rerun resynchronizes the clock, even after an evaluation.
+    remaining_ms = ceil((run.started + run.target_seconds - monotonic()) * 1000)
+    if remaining_ms <= 0:
         st.caption("Time target reached. Finish at your own pace.")
+    else:
+        _countdown(key=run.turn + "_clock", data={"remaining_ms": remaining_ms})
 
 
 def _review(run: Interview, questions: list[Question]):
@@ -116,11 +139,11 @@ def render_mock(questions: list[Question], request: str, card: Callable[[int, Qu
 
     question = questions[index]
     st.progress(index / total, text=f"Question {index + 1} of {total} · {index} completed")
-    # Give each question its own container, independent of the ticking fragment.
-    with st.container(key=run.turn + "_question"):
-        st.html(f'<ol class="pl-questions">{card(index + 1, question)}</ol>')
+    # Reserve the card's position. Show its text only once this turn's controls
+    # have replaced the old ones, so a quick Skip targets the visible question.
+    panel = st.container(key=run.turn + "_question")
     if run.target_seconds:
-        _clock(run.turn)
+        _clock(run)
     answer, feedback = render_answer_editor(question, run.turn, mock=True)
 
     st.caption("Save keeps your answer in this session. To skip, leave the box empty and select Skip.")
@@ -143,3 +166,4 @@ def render_mock(questions: list[Question], request: str, card: Callable[[int, Qu
     st.caption("Changing the evidence, settings or mode, or hiding practice clears mock progress.")
     with st.expander("End interview early"):
         st.button("Discard mock interview", key=run.turn + "_end", on_click=clear_mock)
+    panel.html(f'<ol class="pl-questions">{card(index + 1, question)}</ol>')

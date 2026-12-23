@@ -106,6 +106,29 @@ class GenerationTests(unittest.TestCase):
                         self.assertIn(operation, q.shareable)
                         self.assertNotRegex(q.shareable, r"private_report|731|github\.com|Your resume")
 
+    def test_gemini_client_exercises_separate_setup_from_requests(self):
+        operation = "google.genai.Client()"
+        tech = technology("gemini", finding(operation, 731, rule="GEMINI.CALL", path="private_report.py"))
+        prompts = set()
+        for level in question_bank.LEVELS:
+            questions = generate_questions(tech, level)
+            self.assertEqual([q.category for q in questions], list(question_bank.CATEGORIES))
+            self.assertIn("configured client", questions[0].guidance[0])
+            self.assertIn("later call", questions[0].guidance[0])
+            for q in questions:
+                prompts.add(q.text)
+                self.assertIn("private_report.py, line 731", q.text)
+                self.assertIn(operation, q.shareable)
+                self.assertNotRegex(q.shareable, r"private_report|731|github\.com")
+                self.assertEqual(len(q.guidance), 4)
+        self.assertEqual(len(prompts), 15)
+
+    def test_gemini_request_keeps_its_own_guidance(self):
+        tech = technology("gemini", finding("google.genai.models.generate_content()", rule="GEMINI.CALL"))
+        q = generate_questions(tech, "Beginner")[0]
+        self.assertIn("Validate the reply", q.guidance[0])
+        self.assertNotIn("configured client", " ".join(q.guidance))
+
     def test_streamlit_fragment_guidance(self):
         tech = technology("streamlit", finding("decorator @streamlit.fragment", rule="STREAMLIT.DECORATOR"))
         hints = generate_questions(tech, "Beginner")[0].guidance

@@ -224,6 +224,48 @@ class Exercise(NamedTuple):
 
 # Match the full traced call. Findings contain the operation and line, but no argument values.
 CALL_EXERCISES = {
+    ("gemini", "google.genai.Client()"): {
+        "Technical concepts": Exercise((
+            "At {where}, what does {call} give the app? When does the app send the prompt?",
+            "At {where}, how do the inputs to {call} differ from the inputs to a model request?",
+            "How would you prove that {call} at {where} can succeed even if the first model request fails?"
+        ), "Creating a client and asking the model a question are separate steps.", (
+            "Client() returns a configured client. A later call sends the prompt and receives the reply.",
+            "Name one setting you can trace, such as a timeout. Keep any API key private.",
+            "For example, point to the method that sends a practice answer for feedback.")),
+        "Implementation explanation": Exercise((
+            "At {where}, where does the app keep the result of {call}, and how does it use it next?",
+            "Trace the client returned by {call} at {where} from setup through a request to cleanup.",
+            "How would you test the lifetime of the client from {call} at {where} if a request raises an error?"
+        ), "Following the client shows which code owns the connection and its cleanup.", (
+            "Find the variable after 'as' in a with block, or the name assigned to the client.",
+            "Follow that variable to the method that makes the request.",
+            "Check how the client closes on success and on an exception.")),
+        "Design decisions": Exercise((
+            "Why might the app keep the API key for {call} at {where} outside the source file?",
+            "How would you let a test replace {call} at {where} with a fake client?",
+            "How would you choose the lifetime of the client from {call} at {where} in a multi-user app?"
+        ), "Client ownership affects how the app handles credentials, tests and cleanup.", (
+            "Describe where configuration comes from without sharing secret values.",
+            "Use a fake client in a test so a sample prompt stays local.",
+            "Explain how to keep credentials separate across users and close unused clients.")),
+        "Debugging": Exercise((
+            "Suppose no reply appears. How would you check whether {call} at {where} succeeded?",
+            "Suppose the first request fails after {call} at {where}. How would you distinguish a key issue from a quota limit?",
+            "Suppose failures occur intermittently after {call} at {where}. How would you isolate the failing step safely?"
+        ), "The step that fails determines what to check next.", (
+            "Check client setup and the first request separately.",
+            "Inspect the error category. Check credential configuration for access errors and quota for rate limits.",
+            "Record the failing step without logging the key, prompt or reply.")),
+        "Optimization": Exercise((
+            "If the app feels slow, how could you time {call} at {where} separately from the model request?",
+            "How would you check whether repeated calls to {call} at {where} affect response time?",
+            "How would you benchmark reuse of the client from {call} at {where} while keeping sessions isolated?"
+        ), "Measuring setup and request time separately helps identify the actual delay.", (
+            "Count client creations and model requests separately for one action.",
+            "Measure both steps with the same sample input across several runs.",
+            "Before reusing a client, check credential scope and how it will be closed.")),
+    },
     ("streamlit", "streamlit.set_page_config()"): {
         "Technical concepts": Exercise((
             "At {where}, what can {call} change in the browser tab and on the page?",
