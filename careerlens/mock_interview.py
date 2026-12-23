@@ -1,0 +1,133 @@
+"""Session-only interview. Navigation and the optional clock never call the evaluator."""
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from math import ceil
+from secrets import token_hex
+from time import monotonic
+
+import streamlit as st
+
+from careerlens import session
+from careerlens.answer_models import Evaluation
+from careerlens.answer_ui import _feedback_html, render_answer_editor
+from careerlens.interview_questions import Question
+
+TARGETS = {"Off": 0, "1 min": 60, "2 min": 120, "3 min": 180}
+
+
+@dataclass(frozen=True)
+class Response:
+    answer: str
+    feedback: Evaluation | None
+
+
+@dataclass
+class Interview:
+    request: str
+    target_seconds: int
+    run_id: str = field(default_factory=lambda: token_hex(12))
+    responses: list[Response] = field(default_factory=list)
+    started: float = field(default_factory=lambda: monotonic())
+
+    @property
+    def turn(self) -> str:
+        return f"mock_{self.run_id}_{len(self.responses)}"
+
+    def save(self, answer: str, feedback: Evaluation | None):
+        self.responses.append(Response(answer, feedback if answer.strip() else None))
+        self.started = monotonic()
+
+
+def clear_mock():
+    st.session_state.pop("mock_interview", None)
+    st.session_state.pop("mock_evaluation", None)
+
+
+@st.fragment(run_every=1)
+def _clock(turn: str):
+    # Only this caption refreshes. An old timer must never draw over another turn.
+    run = st.session_state.get("mock_interview")
+    if not run or run.turn != turn:
+        return
+    left = ceil(run.started + run.target_seconds - monotonic())
+    if left > 0:
+        st.caption(f"Time remaining · {left // 60}:{left % 60:02d}")
+    else:
+        st.caption("Time target reached. Finish at your own pace.")
+
+
+def _review(run: Interview, questions: list[Question]):
+    answered = sum(bool(r.answer.strip()) for r in run.responses)
+    reviewed = sum(r.feedback is not None for r in run.responses)
+    st.progress(1.0, text=f"Interview complete · {len(questions)} of {len(questions)}")
+    st.success(f"{answered} answered · {len(questions) - answered} skipped · {reviewed} evaluated")
+    for number, (question, reply) in enumerate(zip(questions, run.responses), 1):
+        status = "Saved" if reply.answer.strip() else "Skipped"
+        if reply.feedback is not None:
+            status = "Evaluated"
+        with st.expander(f"Q{number} · {question.category} · {status}"):
+            st.text(question.text)
+            if reply.answer.strip():
+                st.markdown("**Your answer**")
+                st.text(reply.answer)
+            if reply.feedback is not None:
+                st.html(_feedback_html(reply.feedback))
+    st.button("Clear mock & start over", on_click=clear_mock, key=run.turn + "_restart", width="stretch")
+
+
+def render_mock(questions: list[Question], request: str, card: Callable[[int, Question], str]):
+    run = st.session_state.get("mock_interview")
+    if run and run.request != request:
+        clear_mock()
+        st.info("Interview settings or evidence changed. Start a fresh interview below.")
+        run = None
+    if not questions:
+        clear_mock()
+        st.info("Analyze a file with implementation evidence first.")
+        return
+
+    total = len(questions)
+    if not run:
+        st.markdown(f"#### Mock interview · {total} questions")
+        st.caption("One question at a time. Save your answers here or request Gemini feedback on each one. "
+                   "The timer is optional and never submits an answer.")
+        minutes = st.radio("Time target per question", tuple(TARGETS),
+                           horizontal=True, key=session.widget_key("mock_target"))
+        if st.button("Start mock interview", type="primary", width="stretch", key="pl_mock_start"):
+            st.session_state.mock_interview = Interview(request, TARGETS[minutes])
+            st.rerun()
+        return
+
+    index = len(run.responses)
+    if index == total:
+        _review(run, questions)
+        return
+
+    question = questions[index]
+    st.progress(index / total, text=f"Question {index + 1} of {total} · {index} completed")
+    if run.target_seconds:
+        _clock(run.turn)
+    st.html(f'<ol class="pl-questions">{card(index + 1, question)}</ol>')
+    answer, feedback = render_answer_editor(question, run.turn, mock=True)
+
+    st.caption("Save keeps this answer in the session without sending it. Leave the box empty to skip. "
+               "Review all answers after the final question.")
+    last = index + 1 == total
+    save, skip = st.columns([2, 1])
+    if save.button("Save & finish" if last else "Save & next", key=run.turn + "_save", width="stretch"):
+        if answer.strip():
+            run.save(answer, feedback)
+            st.session_state.pop("mock_evaluation", None)
+            st.rerun()
+        st.warning("Write an answer first or choose Skip.")
+    if skip.button("Skip & finish" if last else "Skip question", key=run.turn + "_skip", width="stretch"):
+        if answer.strip():
+            st.warning("Save your answer or clear the text before skipping.")
+        else:
+            run.save("", None)
+            st.session_state.pop("mock_evaluation", None)
+            st.rerun()
+
+    st.caption("Changing the evidence, settings or mode, or hiding practice clears mock progress.")
+    with st.expander("End interview early"):
+        st.button("Discard mock interview", key=run.turn + "_end", on_click=clear_mock)

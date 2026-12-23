@@ -1,6 +1,6 @@
 """Interview Defense section of Proof Lab. Repository text is escaped.
 
-Questions are rebuilt on every run. Only a fingerprint of the request is kept in the session, so a change
+Questions are rebuilt on every run. A fingerprint binds them to the selected inputs, so a change
 to the repository, commit, files, evidence, resume, technology or level hides them.
 """
 from hashlib import sha256
@@ -13,6 +13,7 @@ from careerlens.answer_ui import render_answer_practice
 from careerlens.claim_models import ResumeSkills
 from careerlens.evidence_models import SourceAnalysis, TechnologyResult
 from careerlens.interview_questions import Question, generate_questions, practice_technologies
+from careerlens.mock_interview import clear_mock, render_mock
 from careerlens.proof_models import RepoReport
 from careerlens.question_bank import LEVELS
 from careerlens.repo_analyzer import clean
@@ -52,8 +53,10 @@ def render_interview_defense(report: RepoReport | None, analysis: SourceAnalysis
                    "above inside this app, with no AI or extra GitHub request. Gemini is used only if you ask it to "
                    "evaluate an answer.")
         if not st.toggle("Show interview practice", key=session.widget_key("interview_show")):
+            clear_mock()
             return
         if analysis is None or report is None:
+            clear_mock()
             _empty("No evidence to ask about yet",
                    "The file selection changed, so questions are hidden. Analyze again, or restore the selection."
                    if waiting == "changed" else
@@ -65,6 +68,7 @@ def render_interview_defense(report: RepoReport | None, analysis: SourceAnalysis
         if imported:
             st.caption(f"No questions for {', '.join(imported)}: imported, but no use was traced.")
         if not available:
+            clear_mock()
             _empty("No implementation evidence",
                    "Questions need code that uses a technology. Select files that do, then analyze again.")
             return
@@ -76,6 +80,12 @@ def render_interview_defense(report: RepoReport | None, analysis: SourceAnalysis
         level = st.radio("Difficulty", LEVELS, horizontal=True, key=session.widget_key("interview_level"))
         technology = available[choice]
         request = _fingerprint(report, analysis, technology, level, session.active_resume())
+        mode = st.radio("Practice mode", ("Individual questions", "Mock interview"),
+                        horizontal=True, key=session.widget_key("interview_mode"))
+        if mode == "Mock interview":
+            render_mock(generate_questions(technology, level, skills), request, _card)
+            return
+        clear_mock()
         if st.button("Generate questions", type="primary", width="stretch", key="pl_interview_button"):
             st.session_state.interview_request = request
         if st.session_state.interview_request != request:

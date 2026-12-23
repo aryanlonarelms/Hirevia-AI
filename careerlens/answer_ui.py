@@ -1,7 +1,7 @@
 """Answer one generated question and get AI practice feedback. All text from outside is escaped.
 
-Only the latest submission is kept, in this browser session, and it is shown only beside the exact
-question and answer it was written for. Gemini is called by the button and by nothing else.
+Individual practice and the current mock question have separate records and share one cooldown.
+Gemini is called only on an explicit click. The editor returns feedback only for the matching answer.
 """
 from hashlib import sha256
 from html import escape
@@ -49,9 +49,9 @@ def _feedback_html(result: Evaluation) -> str:
         f'<p class="pl-sample">{escape(result.improved_answer)}</p></details></div>')
 
 
-def _submit(slot, question: Question, answer: str, identity: str, submission: str):
+def _submit(slot, question: Question, answer: str, identity: str, submission: str, record_key: str):
     """Runs only on a click."""
-    record = st.session_state.interview_evaluation
+    record = st.session_state.get(record_key)
     if not answer.strip():
         st.warning("Write an answer first.")
         return
@@ -67,7 +67,7 @@ def _submit(slot, question: Question, answer: str, identity: str, submission: st
     # twice. The cooldown starts after the record: an interruption between the two leaves a retry possible.
     record = {"identity": identity, "submission": submission, "answer": answer, "result": None, "error": UNFINISHED}
     with st.spinner("Gemini is reviewing your answer…"):
-        st.session_state.interview_evaluation = record
+        st.session_state[record_key] = record
         st.session_state.interview_last_sent = monotonic()
         try:
             record["result"], record["error"] = evaluate_answer(question, answer), ""
@@ -89,9 +89,16 @@ def render_answer_practice(questions: list[Question], request: str):
     st.html(f'<div class="pl-picked"><span class="pl-chip">{escape(question.level)} difficulty</span>'
             f'<p><b>Q{number + 1}.</b> {escape(question.text)}</p></div>')
 
+    render_answer_editor(question, request)
+
+
+def render_answer_editor(question: Question, request: str, *, mock: bool = False) -> tuple[str, Evaluation | None]:
+    """Reuse the same preview, explicit consent, validation, error UI and rate limit for both modes."""
+    record_key = "mock_evaluation" if mock else "interview_evaluation"
     identity = _digest(request, question.text)
+    suffix = f"_{identity[:16]}" if mock else ""
     key = session.widget_key(f"interview_answer_{identity[:16]}")
-    record = st.session_state.interview_evaluation
+    record = st.session_state.get(record_key)
     if key not in st.session_state:
         st.session_state[key] = record["answer"] if record and record["identity"] == identity else ""
     answer = st.text_area("Your answer", key=key, height=180, max_chars=MAX_ANSWER_CHARS,
@@ -105,20 +112,22 @@ def render_answer_practice(questions: list[Question], request: str):
                    "taken from the code are part of the question, and anything you type is sent as written.")
         st.code(request_payload(question, answer), language="json", wrap_lines=True)
     consent = st.checkbox("I agree to send this question, its guidance and my answer to Google Gemini.",
-                          key=session.widget_key("interview_consent"))
+                          key=session.widget_key("interview_consent" + suffix))
     slot = st.empty()
     clicked = slot.button("Evaluate my answer", type="primary", width="stretch", disabled=not consent,
-                          key="pl_evaluate_button")
-    submission = _digest(identity, answer.strip())
+                          key="pl_evaluate_button" + suffix)
+    submission = _digest(identity, answer if mock else answer.strip())
     if clicked and consent:
-        _submit(slot, question, answer, identity, submission)
+        _submit(slot, question, answer, identity, submission, record_key)
 
-    record = st.session_state.interview_evaluation
+    record = st.session_state.get(record_key)
     if not record or record["identity"] != identity:
-        return
+        return answer, None
     if record["submission"] != submission:
         st.caption("Your answer has changed since it was evaluated. Evaluate it again for new feedback.")
     elif record["result"]:
         st.html(_feedback_html(record["result"]))
+        return answer, record["result"]
     else:
         st.error(f"{record['error']} Your answer is still here.")
+    return answer, None

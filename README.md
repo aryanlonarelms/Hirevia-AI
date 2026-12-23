@@ -96,7 +96,19 @@ Pick a question, write up to 2,000 characters, tick the consent box and click **
 - **Sent:** the technology, difficulty, question (with the file and line replaced), its guidance, your answer and fixed scoring instructions. The screen shows this text before you send it. Library call names found in the code are part of the question, and anything you type is sent as written.
 - **Not added:** source code, file paths, repository address, resume or job description.
 - One request per click, with no automatic retries, and an 8-second wait between requests. The request uses `store=False`; review Google's data-handling terms as well.
-- The latest answer and feedback stay in your browser session only, until **Clear session**.
+- Individual practice keeps the latest submission in this browser session. **Clear session** removes it.
+
+### Mock interview
+
+In Interview Defense, select **Mock interview**, choose an optional time target and click **Start mock interview**.
+Work through five questions one at a time. The timer is a reminder. It never submits, skips or locks an answer.
+**Save & next** keeps your answer in this session. Leave the answer blank to skip. You can review saved answers
+after the last question. Skipped or unevaluated answers have no score.
+
+Each question starts with consent off. **Evaluate my answer** sends only that question's practice payload
+as described above. Navigation, timing, review and restart make no GitHub or Gemini requests.
+Changing modes, difficulty, technology, resume or evidence, hiding practice, discarding the mock or clearing
+the session removes mock progress. This feature does not write answers to disk.
 
 Scores are AI-generated practice feedback, not a hiring recommendation, and can be wrong.
 
