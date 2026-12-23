@@ -49,9 +49,8 @@ def render_interview_defense(report: RepoReport | None, analysis: SourceAnalysis
     """Called inside the Proof Lab fragment. `analysis` is only the evidence currently on screen."""
     with st.container(key="pl_interview"):
         st.subheader("Interview Defense", anchor="interview-defense")
-        st.caption("Optional. Practise explaining code in this repository. Questions are written from the evidence "
-                   "above inside this app, with no AI or extra GitHub request. Gemini is used only if you ask it to "
-                   "evaluate an answer.")
+        st.caption("Practice explaining this repository. Questions use the evidence above and need no extra "
+                   "GitHub or AI requests. Gemini feedback is optional.")
         if not st.toggle("Show interview practice", key=session.widget_key("interview_show")):
             clear_mock()
             return

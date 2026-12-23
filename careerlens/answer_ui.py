@@ -18,6 +18,16 @@ from careerlens.interview_questions import Question
 UNFINISHED = "The evaluation did not finish. Submit again to retry."
 
 
+# These sentence starters are examples for the empty editor only. Never prefill an answer.
+ANSWER_STARTERS = {
+    "Technical concepts": "This line does … For example, … I would check this by …",
+    "Implementation explanation": "Before this step, … This line uses … The result is then …",
+    "Design decisions": "I would choose … because … The trade-off is … Another option is …",
+    "Debugging": "I would reproduce it by … Then I would check … To confirm the fix, I would …",
+    "Optimization": "First I would measure … Then I would change … I would compare …",
+}
+
+
 def _digest(*parts: str) -> str:
     return sha256("\0".join(parts).encode("utf-8", "surrogatepass")).hexdigest()
 
@@ -102,7 +112,7 @@ def render_answer_editor(question: Question, request: str, *, mock: bool = False
     if key not in st.session_state:
         st.session_state[key] = record["answer"] if record and record["identity"] == identity else ""
     answer = st.text_area("Your answer", key=key, height=180, max_chars=MAX_ANSWER_CHARS,
-                          placeholder="Explain it as you would to an interviewer…")
+                          placeholder=ANSWER_STARTERS.get(question.category, "I would start by …"))
     st.caption(f"{len(answer):,} / {MAX_ANSWER_CHARS:,} characters. Do not include passwords, API keys, personal "
                "details or anything confidential.")
 

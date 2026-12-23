@@ -9,7 +9,7 @@ import streamlit as st
 
 from careerlens import session
 from careerlens.answer_models import Evaluation
-from careerlens.answer_ui import _feedback_html, render_answer_editor
+from careerlens.answer_ui import ANSWER_STARTERS, _feedback_html, render_answer_editor
 from careerlens.interview_dashboard import render_dashboard
 from careerlens.interview_questions import Question
 from careerlens.interview_summary import summarize
@@ -75,6 +75,12 @@ def _review(run: Interview, questions: list[Question]):
             if reply.answer.strip():
                 st.markdown("**Your answer**")
                 st.text(reply.answer)
+            else:
+                st.markdown("**How to start**")
+                st.text(ANSWER_STARTERS.get(question.category, "I would start by …"))
+                st.markdown("**Points to cover**")
+                for point in question.guidance:
+                    st.text(f"• {point}")
             if reply.feedback is not None:
                 st.html(_feedback_html(reply.feedback))
     st.button("Clear mock & start over", on_click=clear_mock, key=run.turn + "_restart", width="stretch")
@@ -94,8 +100,8 @@ def render_mock(questions: list[Question], request: str, card: Callable[[int, Qu
     total = len(questions)
     if not run:
         st.markdown(f"#### Mock interview · {total} questions")
-        st.caption("One question at a time. Save your answers here or request Gemini feedback on each one. "
-                   "The timer is optional and never submits an answer.")
+        st.caption("Answer one question at a time. You can review skipped questions at the end. "
+                   "The timer never submits an answer.")
         minutes = st.radio("Time target per question", tuple(TARGETS),
                            horizontal=True, key=session.widget_key("mock_target"))
         if st.button("Start mock interview", type="primary", width="stretch", key="pl_mock_start"):
@@ -110,13 +116,14 @@ def render_mock(questions: list[Question], request: str, card: Callable[[int, Qu
 
     question = questions[index]
     st.progress(index / total, text=f"Question {index + 1} of {total} · {index} completed")
+    # Give each question its own container, independent of the ticking fragment.
+    with st.container(key=run.turn + "_question"):
+        st.html(f'<ol class="pl-questions">{card(index + 1, question)}</ol>')
     if run.target_seconds:
         _clock(run.turn)
-    st.html(f'<ol class="pl-questions">{card(index + 1, question)}</ol>')
     answer, feedback = render_answer_editor(question, run.turn, mock=True)
 
-    st.caption("Save keeps this answer in the session without sending it. Leave the box empty to skip. "
-               "Review all answers after the final question.")
+    st.caption("Save keeps your answer in this session. To skip, leave the box empty and select Skip.")
     last = index + 1 == total
     save, skip = st.columns([2, 1])
     if save.button("Save & finish" if last else "Save & next", key=run.turn + "_save", width="stretch"):

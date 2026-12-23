@@ -25,7 +25,7 @@ def render_sidebar(progress: Progress, model: str, on_reset, results_state: str)
             <div><div class="hirevia-side-title">Hirevia <span>AI</span></div>
             <div class="hirevia-side-subtitle">Resume and job match analyzer</div></div></div>''', unsafe_allow_html=True)
         st.markdown(_navigation(results_state), unsafe_allow_html=True)
-        st.markdown('''<div class="hirevia-caption" style="letter-spacing:1.5px;font-weight:700">PROGRESS</div>''', unsafe_allow_html=True)
+        st.markdown('''<div class="hirevia-caption" style="letter-spacing:1.5px;font-weight:700">RESUME MATCH PROGRESS</div>''', unsafe_allow_html=True)
         st.progress(progress.percent / 100, text=f"{progress.percent}% complete")
         steps = [
             ("Resume added", progress.resume_ready),

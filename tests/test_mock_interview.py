@@ -181,3 +181,28 @@ class MockInterviewTests(unittest.TestCase):
         self.widget("radio", "Practice mode").set_value("Individual questions").run()
         self.assertEqual(self.at.text_area[0].value, "single")
         self.evaluate.assert_called_once()
+
+    def test_empty_mock_shows_starters_and_reviews_skipped_questions(self):
+        self.start()
+        starters = []
+        for i in range(5):
+            box = self.widget("text_area", "Your answer")
+            self.assertEqual(box.value, "")
+            self.assertNotIn(box.placeholder, self.at.code[0].value)
+            starters.append(box.placeholder)
+            self.click("Skip & finish" if i == 4 else "Skip question")
+        self.assertEqual(len(set(starters)), 5)
+        self.assertTrue(all(not r.answer for r in self.current().responses))
+        for panel, starter in zip(self.at.expander, starters, strict=True):
+            self.assertIn(starter, [item.value for item in panel.text])
+            self.assertTrue(any(item.value.startswith("• ") for item in panel.text))
+        self.evaluate.assert_not_called()
+
+    def test_individual_starter_does_not_become_an_answer(self):
+        self.click("Generate questions")
+        box = self.widget("text_area", "Your answer")
+        self.assertIn("For example", box.placeholder)
+        self.write("I would check the output.")
+        self.assertEqual(self.at.text_area[0].value, "I would check the output.")
+        self.assertNotIn(box.placeholder, self.at.code[0].value)
+        self.evaluate.assert_not_called()
