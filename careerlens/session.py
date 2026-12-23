@@ -31,6 +31,16 @@ def reset_session():
     st.session_state.last_run = last_run
 
 
+def active_resume() -> str:
+    """The resume the matcher is using now: the PDF's text or the pasted text, following the source switch.
+
+    Read from state rather than passed around, so a fragment rerun cannot see an outdated copy.
+    """
+    if st.session_state.get(widget_key("resume_source"), "Upload PDF") == "Upload PDF":
+        return st.session_state.pdf_text
+    return st.session_state.get(widget_key("resume_text"), st.session_state.pasted_text)
+
+
 def clear_pdf():
     for key, val in PDF_DEFAULTS.items():
         st.session_state[key] = val

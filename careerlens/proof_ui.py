@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from careerlens import charts, session
+from careerlens.claim_ui import render_claim_verification
 from careerlens.evidence_ui import render_source_evidence
 from careerlens.github_client import GitHubError, MAX_URL_CHARS, parse_repo_url
 from careerlens.proof_models import RepoReport, TreeSummary
@@ -90,7 +91,9 @@ def _indicators(tree: TreeSummary) -> str:
     return f'<div class="pl-signals">{"".join(cards)}</div>'
 
 
-def _render_report(r: RepoReport):
+def _render_report(r: RepoReport) -> tuple:
+    """Returns what render_source_evidence returns: the evidence on screen, or why there is none."""
+    evidence = (None, "empty_repo" if r.is_empty else "no_listing")
     st.html(_header(r) + _facts(r))
     if r.is_empty:
         st.info("This repository has no commits yet, so there is no code or file structure to show.")
@@ -118,9 +121,10 @@ def _render_report(r: RepoReport):
                 if r.tree.total_files > MAX_TREE_LINES:
                     st.caption(f"Showing the first {MAX_TREE_LINES:,} paths.")
         if r.tree.available:
-            render_source_evidence(r)
+            evidence = render_source_evidence(r)
     st.caption(f"Fetched {r.fetched_at:%d %b %Y %H:%M} UTC; results are cached for 10 minutes. These are facts "
                "about a public repository. They do not show who wrote the code or how proficient anyone is.")
+    return evidence
 
 
 def _analyze(url: str):
@@ -146,8 +150,10 @@ def _analyze(url: str):
 def render_proof_lab():
     """A fragment, so using Proof Lab never reruns or disturbs the resume matcher."""
     st.subheader("Proof Lab", anchor="proof-lab")
-    st.caption("Optional. Inspect the source evidence in a public GitHub repository. "
-               "No resume, Gemini call or GitHub sign-in needed.")
+    st.caption("Optional. Inspect the source evidence in a public GitHub repository, and compare it with the "
+               "technologies named in your resume. No Gemini call or GitHub sign-in needed.")
+    st.markdown('<a class="hv-jump" href="#claim-verification" target="_self">Resume Claim Verification ↓</a>',
+                unsafe_allow_html=True)
     with st.form(session.widget_key("proof_form"), border=True):
         url = st.text_input("Public GitHub repository URL", max_chars=MAX_URL_CHARS,
                             placeholder="https://github.com/owner/repository", key=session.widget_key("repo_url"))
@@ -155,11 +161,13 @@ def render_proof_lab():
         st.caption("Only the owner and repository name are sent, to api.github.com. Nothing goes to Gemini.")
     if submitted:
         _analyze(url)
+    evidence = (None, "no_repo")
     if st.session_state.proof_error:
         st.error(st.session_state.proof_error)
     elif st.session_state.proof_report:
         with st.container(key="pl_report"):
-            _render_report(st.session_state.proof_report)
+            evidence = _render_report(st.session_state.proof_report)
     else:
         st.html('<div class="pl-empty"><strong>No repository analyzed yet</strong><p>Paste a public repository '
                 'address to see its languages, latest commit and project structure.</p></div>')
+    render_claim_verification(st.session_state.proof_report, *evidence)

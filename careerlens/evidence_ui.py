@@ -7,7 +7,7 @@ import streamlit as st
 
 from careerlens import charts, session
 from careerlens.code_analyzer import analyze_isolated
-from careerlens.evidence_models import Category, FileAnalysis, SourceAnalysis, TechnologyResult
+from careerlens.evidence_models import Category, FileAnalysis, Finding, SourceAnalysis, TechnologyResult
 from careerlens.proof_models import RepoRef, RepoReport, SourceFile
 from careerlens.repo_analyzer import clean
 from careerlens.source_fetcher import (MAX_FILES, MAX_TOTAL_BYTES, eligible_files, exclusion_reason, fetch_blob,
@@ -56,13 +56,13 @@ def _card(t: TechnologyResult) -> str:
             f'<span>{escape(t.category.value)}</span><p>{escape(summary)}</p></div>')
 
 
-def _finding_rows(t: TechnologyResult) -> str:
+def finding_rows(findings: list[Finding]) -> str:
     rows = "".join(
         f'<li><div class="pl-op"><code>{escape(f.operation)}</code><span>{escape(f.category.value)}</span></div>'
         f'<div class="pl-where">{escape(clean(f.path, 300))} · line {f.line} · rule {escape(f.rule_id)}</div>'
         f'<p>{escape(f.explanation)}</p>'
         f'<a class="pl-source" href="{escape(f.url)}" target="_blank" rel="noopener noreferrer">View source ↗</a></li>'
-        for f in t.findings[:MAX_SHOWN_FINDINGS])
+        for f in findings)
     return f'<ul class="pl-findings">{rows}</ul>'
 
 
@@ -97,7 +97,7 @@ def _render_analysis(result: SourceAnalysis):
         for t in detailed:
             if t.findings:
                 with st.expander(f"{t.name}: technical details"):
-                    st.html(_finding_rows(t))
+                    st.html(finding_rows(t.findings[:MAX_SHOWN_FINDINGS]))
                     if len(t.findings) > MAX_SHOWN_FINDINGS:
                         st.caption(f"{len(t.findings) - MAX_SHOWN_FINDINGS} more findings are not listed.")
     for category in (Category.NONE, Category.UNABLE):
@@ -106,14 +106,17 @@ def _render_analysis(result: SourceAnalysis):
             st.html(f'<div class="pl-absent"><strong>{category.value}</strong><p>{escape(", ".join(names))}</p></div>')
 
 
-def render_source_evidence(report: RepoReport):
-    """Called inside the Proof Lab fragment, below the repository overview."""
+def render_source_evidence(report: RepoReport) -> tuple[SourceAnalysis | None, str]:
+    """Called inside the Proof Lab fragment, below the repository overview.
+
+    Returns the analysis that is on screen, or None and a short code saying why there is none.
+    """
     st.markdown("#### Source code evidence")
     files = report.tree.python_files
     options = eligible_files(files)
     if not options:
         st.info("No eligible Python files were found. Source analysis supports Python only in this version.")
-        return
+        return None, "no_python"
     excluded = Counter(filter(None, map(exclusion_reason, files)))
     coverage = f"{len(options):,} Python file(s) are eligible"
     if excluded:
@@ -157,16 +160,17 @@ def render_source_evidence(report: RepoReport):
     result = st.session_state.source_result
     if st.session_state.source_error:
         st.error(st.session_state.source_error)
-        return
+        return None, "error"
     if not result or result.commit_sha != report.latest_commit_sha:
-        return
+        return None, "missing"
     # Old evidence stays in the session but off screen, so restoring the selection needs no new requests.
     # Order is ignored: a file that is removed and picked again moves to the end of the list.
     if set(result.selected) != set(selected):
         st.info("The file selection changed, so the previous evidence is hidden. Analyze again, or restore the "
                 "previous selection to see it.")
-        return
+        return None, "changed"
     with st.container(key="pl_evidence"):
         _render_analysis(result)
         st.caption("Evidence shows what these files contain at this commit. It does not show who wrote them, "
                    "professional experience or proficiency.")
+    return result, ""
