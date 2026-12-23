@@ -96,6 +96,16 @@ class GenerationTests(unittest.TestCase):
             self.assertNotIn("unsafe_allow_html", " ".join(q.guidance))
             self.assertNotIn("page_title", " ".join(q.guidance))
 
+    def test_generic_questions_keep_the_operation_when_the_location_is_hidden(self):
+        for operation in ("streamlit.button()", "streamlit.text_input()"):
+            tech = technology("streamlit", finding(operation, 731, rule="STREAMLIT.CALL", path="private_report.py"))
+            for level in question_bank.LEVELS:
+                for q in generate_questions(tech, level, extract_skills("Skills: Streamlit")):
+                    with self.subTest(operation=operation, level=level, category=q.category):
+                        self.assertIn(operation, q.text)
+                        self.assertIn(operation, q.shareable)
+                        self.assertNotRegex(q.shareable, r"private_report|731|github\.com|Your resume")
+
     def test_streamlit_fragment_guidance(self):
         tech = technology("streamlit", finding("decorator @streamlit.fragment", rule="STREAMLIT.DECORATOR"))
         hints = generate_questions(tech, "Beginner")[0].guidance

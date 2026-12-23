@@ -42,5 +42,6 @@ def render_sidebar(progress: Progress, model: str, on_reset, results_state: str)
         st.caption(f"Model: {model}")
         with st.expander("Privacy and limits"):
             st.caption("Resume text and job description are sent to Gemini to generate analysis. Do not upload highly sensitive documents. Files are processed in memory; no persistent resume database is used.")
+            st.caption("Interview practice: if you ask for an evaluation and agree, the question, its guidance and your answer are sent to Gemini. They are kept only for this browser session.")
             st.caption("Upload UI limit: 100 MB. Text-based PDFs only; processing supports at most 30 pages and 24,000 text characters.")
         st.button("↻ Clear session", width="stretch", on_click=on_reset)

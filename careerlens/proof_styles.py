@@ -330,6 +330,28 @@ a.pl-source:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: 
     .st-key-pl_interview { padding: var(--hv-space-4) 12px; }
 }
 
+/* Answer practice */
+.pl-picked { padding: var(--hv-space-4); background: var(--hv-surface-2); border: 1px solid var(--hv-border-strong); border-radius: var(--hv-radius-lg); overflow-wrap: anywhere; }
+.pl-picked .pl-chip { --line: var(--hv-border-strong); --text: var(--hv-text); }
+.pl-picked p { margin: 10px 0 0; color: var(--hv-text); line-height: 1.55; }
+.pl-feedback { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; animation: hvReveal .45s var(--hv-ease) backwards; }
+.pl-ai-note { margin: 0; padding: 8px 12px; border: 1px solid var(--hv-uncertain-line); border-radius: var(--hv-radius-md); color: var(--hv-uncertain-text); font-size: .84rem; }
+.pl-overall, .pl-scores li, .pl-fb { background: var(--hv-surface-2); border: 1px solid var(--hv-border); border-radius: var(--hv-radius-lg); }
+.pl-overall { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; padding: 14px var(--hv-space-4); }
+.pl-overall strong { color: var(--hv-text); font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.pl-overall span { color: var(--hv-text-muted); font-size: .86rem; }
+.pl-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; list-style: none; margin: 0 !important; padding: 0 !important; }
+.pl-scores li { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0 !important; padding: 12px var(--hv-space-4); }
+.pl-scores span { color: var(--hv-text-muted); font-size: .84rem; }
+.pl-scores strong { color: var(--hv-text); font-variant-numeric: tabular-nums; }
+.pl-bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: #3a3236; overflow: hidden; }
+.pl-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--hv-crimson-deep), #ef5269); }
+.pl-fb { padding: 10px var(--hv-space-4); }
+.pl-fb h5 { margin: 0; padding: 0; color: var(--hv-text); font-size: .9rem; }
+.pl-fb p, .pl-fb ul { margin: 6px 0 0; color: var(--hv-text-muted); font-size: .9rem; line-height: 1.55; }
+.pl-fb summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--hv-text); font-size: .9rem; font-weight: 600; }
+.pl-sample { white-space: pre-line; }
+
 /* The six filter options keep their 44px touch height without extra space between rows */
 @media (pointer: coarse) {
     .st-key-pl_claims [data-testid="stRadio"] [role="radiogroup"] { row-gap: 0; }
@@ -337,7 +359,7 @@ a.pl-source:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: 
 
 @media (prefers-reduced-motion: reduce) {
     .pl-claim summary::before, .pl-graph-tech summary::before, .pl-q summary::before { transition: none !important; }
-    .st-key-pl_graph, .st-key-pl_graph [data-testid="stPlotlyChart"], .st-key-pl_interview { animation: none !important; }
+    .st-key-pl_graph, .st-key-pl_graph [data-testid="stPlotlyChart"], .st-key-pl_interview, .pl-feedback { animation: none !important; }
     .st-key-pl_report, .st-key-pl_evidence, .st-key-pl_claims, .pl-loading i { animation: none !important; }
     .pl-facts > div, .pl-signal, .stFormSubmitButton button { transition: none !important; transform: none !important; }
 }

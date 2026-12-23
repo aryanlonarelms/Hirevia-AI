@@ -8,7 +8,8 @@ import streamlit as st
 PDF_DEFAULTS = {"pdf_hash": None, "pdf_name": "", "pdf_text": "", "pdf_pages": 0, "pdf_error": None}
 DEFAULTS = {"analysis": None, "analysis_hash": None, "exports": None, "last_run": 0.0,
             "pasted_text": "", "generation": 0, "proof_report": None, "proof_error": None,
-            "source_result": None, "source_error": None, "interview_request": None, **PDF_DEFAULTS}
+            "source_result": None, "source_error": None, "interview_request": None,
+            "interview_evaluation": None, "interview_last_sent": 0.0, **PDF_DEFAULTS}
 
 
 def init_state():
@@ -24,11 +25,13 @@ def widget_key(name: str) -> str:
 
 def reset_session():
     generation = st.session_state.generation + 1
-    last_run = st.session_state.last_run  # keep the cooldown: clearing must not bypass it
+    last_run = st.session_state.last_run  # keep the cooldowns: clearing must not bypass them
+    last_sent = st.session_state.interview_last_sent
     st.session_state.clear()
     init_state()
     st.session_state.generation = generation
     st.session_state.last_run = last_run
+    st.session_state.interview_last_sent = last_sent
 
 
 def active_resume() -> str:

@@ -85,7 +85,20 @@ After **Analyze Source Code**, turn on **Show interview practice** in Proof Lab,
 - Only technologies with a traced use are offered; imports alone produce no questions. Ones your resume names are listed first. A resume is optional.
 - Changing the repository, files, evidence, resume, technology or difficulty hides the questions.
 
-Questions come from hand-written templates in `careerlens/question_bank.py`, not AI, so the same choices give the same questions. Nothing is sent anywhere, answers are not collected or scored, and nothing assumes you wrote the code.
+Questions come from hand-written templates in `careerlens/question_bank.py`, not AI, so the same choices give the same questions. Generating them sends nothing anywhere, and nothing assumes you wrote the code.
+
+### Answer evaluation (optional, uses Gemini)
+
+Pick a question, write up to 2,000 characters, tick the consent box and click **Evaluate my answer**.
+
+- Gemini marks technical accuracy, conceptual understanding, clarity and completeness from 0 to 10. The overall percentage is calculated in the app with equal weights.
+- You also get feedback, strengths, missing concepts, corrections, a sample answer and a follow-up question.
+- **Sent:** the technology, difficulty, question (with the file and line replaced), its guidance, your answer and fixed scoring instructions. The screen shows this text before you send it. Library call names found in the code are part of the question, and anything you type is sent as written.
+- **Not added:** source code, file paths, repository address, resume or job description.
+- One request per click, with no automatic retries, and an 8-second wait between requests. The request uses `store=False`; review Google's data-handling terms as well.
+- The latest answer and feedback stay in your browser session only, until **Clear session**.
+
+Scores are AI-generated practice feedback, not a hiring recommendation, and can be wrong.
 
 ## Tests
 
@@ -115,6 +128,7 @@ Deploy using [Streamlit Community Cloud](https://share.streamlit.io/), choose `a
 - `careerlens/skill_catalog.py`, `resume_skills.py`, `claim_verification.py`, `claim_models.py`, `claim_ui.py`: resume claim verification.
 - `careerlens/graph_data.py`, `graph_ui.py`: interactive evidence graph.
 - `careerlens/question_bank.py`, `interview_questions.py`, `interview_ui.py`: interview practice.
+- `careerlens/answer_models.py`, `answer_evaluation.py`, `answer_ui.py`: AI feedback on an answer.
 - `careerlens/session.py`: session state and reset.
 - `tests/`: automated tests.
 - `.streamlit/config.toml`: app theme + upload limit.

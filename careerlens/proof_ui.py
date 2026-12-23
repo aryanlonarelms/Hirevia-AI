@@ -153,7 +153,8 @@ def render_proof_lab():
     """A fragment, so using Proof Lab never reruns or disturbs the resume matcher."""
     st.subheader("Proof Lab", anchor="proof-lab")
     st.caption("Optional. Inspect the source evidence in a public GitHub repository, and compare it with the "
-               "technologies named in your resume. No Gemini call or GitHub sign-in needed.")
+               "technologies named in your resume. No GitHub sign-in needed, and Gemini is used only if you ask it to "
+               "evaluate an interview answer.")
     st.markdown('<a class="hv-jump" href="#claim-verification" target="_self">Resume Claim Verification ↓</a> '
                 '<a class="hv-jump" href="#evidence-graph" target="_self">Evidence Graph ↓</a> '
                 '<a class="hv-jump" href="#interview-defense" target="_self">Interview Defense ↓</a>',

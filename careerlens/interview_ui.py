@@ -9,6 +9,7 @@ from html import escape
 import streamlit as st
 
 from careerlens import session
+from careerlens.answer_ui import render_answer_practice
 from careerlens.claim_models import ResumeSkills
 from careerlens.evidence_models import SourceAnalysis, TechnologyResult
 from careerlens.interview_questions import Question, generate_questions, practice_technologies
@@ -48,7 +49,8 @@ def render_interview_defense(report: RepoReport | None, analysis: SourceAnalysis
     with st.container(key="pl_interview"):
         st.subheader("Interview Defense", anchor="interview-defense")
         st.caption("Optional. Practise explaining code in this repository. Questions are written from the evidence "
-                   "above inside this app: no AI, no extra GitHub request, and nothing is scored.")
+                   "above inside this app, with no AI or extra GitHub request. Gemini is used only if you ask it to "
+                   "evaluate an answer.")
         if not st.toggle("Show interview practice", key=session.widget_key("interview_show")):
             return
         if analysis is None or report is None:
@@ -84,3 +86,4 @@ def render_interview_defense(report: RepoReport | None, analysis: SourceAnalysis
         st.html(f'<ol class="pl-questions">{"".join(_card(n, q) for n, q in enumerate(questions, 1))}</ol>')
         st.caption("These questions do not assume you wrote this code. If you did not, say so and explain how you "
                    "understand it. Guidance lists points to discuss, not a model answer.")
+        render_answer_practice(questions, request)

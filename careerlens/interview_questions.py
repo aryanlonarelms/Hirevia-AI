@@ -10,6 +10,7 @@ from careerlens.graph_data import NAMED, NOT_NAMED, RULED_OUT, resume_status
 from careerlens.repo_analyzer import clean
 
 MAX_QUESTIONS = 5
+SHARED_WHERE = "the referenced line"  # stands in for the file and line outside the app
 RESUME_REASONS = {
     NAMED: "Your resume names {name}, so an interviewer may well ask about it.",
     NOT_NAMED: "Your resume does not name {name}, but the code uses it.",
@@ -23,6 +24,7 @@ class Question(Frozen):
     level: str
     technology: str
     text: str
+    shareable: str  # the same question without the file or line
     why: str
     path: str
     line: int
@@ -101,20 +103,24 @@ def generate_questions(technology: TechnologyResult, level: str,
         where = f"{path}, line {finding.line}"
         exercise = bank.CALL_EXERCISES.get((technology.id, finding.operation), {}).get(category)
         if exercise:
-            text = exercise.prompts[step].format(where=where, call=finding.operation)
+            text, shareable = (exercise.prompts[step].format(where=w, call=finding.operation)
+                               for w in (where, SHARED_WHERE))
             why = f"{exercise.purpose} {reason}".strip()
             guidance = [*exercise.hints, bank.LEVEL_POINTS[step]]
         else:
             topic = _topic(technology.id, finding)
             does = _does(technology.id, finding)
-            text = bank.TEMPLATES[category][step].format(
-                where=where, does=does, name=technology.name,
-                alternative=topic.alternative, bug=topic.bug, cost=topic.cost)
+            template = bank.TEMPLATES[category][step]
+            # Keep the operation visible even when the file and line are removed for evaluation.
+            context = "" if "{does}" in template else f" ({finding.operation})"
+            text, shareable = (template.format(
+                where=w + context, does=does, name=technology.name,
+                alternative=topic.alternative, bug=topic.bug, cost=topic.cost) for w in (where, SHARED_WHERE))
             why = (f"The analyzer traced this in {path} at line {finding.line}: the code {does}. "
                    f"It is a concrete place to {bank.PURPOSES[category]}. {reason}").strip()
             guidance = _guidance(category, step, topic, technology.id, finding)
         questions.append(Question(
-            category=category, level=level, technology=technology.name, text=text, why=why,
+            category=category, level=level, technology=technology.name, text=text, shareable=shareable, why=why,
             path=finding.path, line=finding.line, url=finding.url,
             guidance=guidance))
     return questions
