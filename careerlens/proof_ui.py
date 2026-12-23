@@ -9,6 +9,7 @@ from careerlens.claim_ui import render_claim_verification
 from careerlens.evidence_ui import render_source_evidence
 from careerlens.github_client import GitHubError, MAX_URL_CHARS, parse_repo_url
 from careerlens.graph_ui import render_evidence_graph
+from careerlens.interview_ui import render_interview_defense
 from careerlens.proof_models import RepoReport, TreeSummary
 from careerlens.repo_analyzer import analyze_repository
 
@@ -154,7 +155,8 @@ def render_proof_lab():
     st.caption("Optional. Inspect the source evidence in a public GitHub repository, and compare it with the "
                "technologies named in your resume. No Gemini call or GitHub sign-in needed.")
     st.markdown('<a class="hv-jump" href="#claim-verification" target="_self">Resume Claim Verification ↓</a> '
-                '<a class="hv-jump" href="#evidence-graph" target="_self">Evidence Graph ↓</a>',
+                '<a class="hv-jump" href="#evidence-graph" target="_self">Evidence Graph ↓</a> '
+                '<a class="hv-jump" href="#interview-defense" target="_self">Interview Defense ↓</a>',
                 unsafe_allow_html=True)
     with st.form(session.widget_key("proof_form"), border=True):
         url = st.text_input("Public GitHub repository URL", max_chars=MAX_URL_CHARS,
@@ -175,3 +177,4 @@ def render_proof_lab():
     skills = render_claim_verification(st.session_state.proof_report, *evidence)
     analysis, waiting = evidence
     render_evidence_graph(st.session_state.proof_report, analysis, skills, waiting)
+    render_interview_defense(st.session_state.proof_report, analysis, skills, waiting)

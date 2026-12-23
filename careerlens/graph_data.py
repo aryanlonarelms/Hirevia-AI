@@ -33,7 +33,7 @@ class EvidenceGraph(Frozen):
     links: list[Link]
 
 
-def _resume_status(tech_id: str, skills: ResumeSkills | None) -> str:
+def resume_status(tech_id: str, skills: ResumeSkills | None) -> str:
     if skills is None:
         return ""
     if any(s.key == tech_id for s in skills.claimed):
@@ -78,7 +78,7 @@ def build_graph(analysis: SourceAnalysis, skills: ResumeSkills | None = None, ca
         place = sum(row[k.path] for k in own) / len(own)
         nodes.append((place, technology.name.lower(), TechNode(
             id=technology.id, name=technology.name, category=strongest,
-            resume=_resume_status(technology.id, skills))))
+            resume=resume_status(technology.id, skills))))
     # Each technology sits near its files, which keeps crossing lines down and never depends on chance.
     return EvidenceGraph(technologies=[node for *_, node in sorted(nodes, key=lambda n: n[:2])],
                          files=files, links=links)

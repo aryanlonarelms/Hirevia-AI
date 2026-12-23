@@ -76,6 +76,17 @@ After **Analyze Source Code**, turn on **Show evidence graph** in Proof Lab. Tec
 
 Lines come only from analyzer findings in the selected files. The graph says nothing about who wrote the code or how skilled anyone is. It makes no Gemini call and no extra GitHub request.
 
+## Interview Defense
+
+After **Analyze Source Code**, turn on **Show interview practice** in Proof Lab, pick a technology and a difficulty, and click **Generate questions**.
+
+- Up to five questions, one each on concepts, implementation, design, debugging and optimization.
+- Each shows why it was asked, a link to the line at the analyzed commit, and expandable discussion points.
+- Only technologies with a traced use are offered; imports alone produce no questions. Ones your resume names are listed first. A resume is optional.
+- Changing the repository, files, evidence, resume, technology or difficulty hides the questions.
+
+Questions come from hand-written templates in `careerlens/question_bank.py`, not AI, so the same choices give the same questions. Nothing is sent anywhere, answers are not collected or scored, and nothing assumes you wrote the code.
+
 ## Tests
 
 ```powershell
@@ -103,6 +114,7 @@ Deploy using [Streamlit Community Cloud](https://share.streamlit.io/), choose `a
 - `careerlens/source_fetcher.py`, `code_analyzer.py`, `evidence_rules.py`, `source_intelligence.py`, `evidence_models.py`, `evidence_ui.py`: source code evidence.
 - `careerlens/skill_catalog.py`, `resume_skills.py`, `claim_verification.py`, `claim_models.py`, `claim_ui.py`: resume claim verification.
 - `careerlens/graph_data.py`, `graph_ui.py`: interactive evidence graph.
+- `careerlens/question_bank.py`, `interview_questions.py`, `interview_ui.py`: interview practice.
 - `careerlens/session.py`: session state and reset.
 - `tests/`: automated tests.
 - `.streamlit/config.toml`: app theme + upload limit.

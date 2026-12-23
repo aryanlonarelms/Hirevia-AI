@@ -285,14 +285,59 @@ a.pl-source:focus-visible { outline: 3px solid var(--hv-focus); outline-offset: 
     .st-key-pl_graph [data-testid="stRadio"] [role="radiogroup"] { row-gap: 0; }
 }
 
+/* Interview defense */
+.st-key-pl_interview {
+    margin-top: var(--hv-space-5);
+    padding: var(--hv-space-6);
+    background: var(--hv-surface-1);
+    border: 1px solid var(--hv-border);
+    border-radius: var(--hv-radius-xl);
+    animation: hvReveal .45s var(--hv-ease) backwards;
+}
+.pl-questions { display: grid; gap: 12px; list-style: none; margin: 0 !important; padding: 0 !important; }
+.pl-q {
+    margin: 0 !important;
+    min-width: 0;
+    padding: var(--hv-space-4) var(--hv-space-4) 4px;
+    background: var(--hv-surface-2);
+    border: 1px solid var(--hv-border);
+    border-left: 3px solid var(--line);
+    border-radius: var(--hv-radius-lg);
+    overflow-wrap: anywhere;
+}
+.pl-q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--hv-text-muted); font-size: .8rem; }
+.pl-q-text { margin: 10px 0 6px; color: var(--hv-text); font-size: 1rem; line-height: 1.55; }
+.pl-q-why { margin: 0 0 10px; color: var(--hv-text-muted); font-size: .84rem; line-height: 1.55; }
+.pl-q-why b { color: var(--hv-text); }
+.pl-q a.pl-source { max-width: 100%; }
+.pl-q summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 4px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--hv-text);
+    font-size: .86rem;
+    font-weight: 600;
+}
+.pl-q summary::-webkit-details-marker { display: none; }
+.pl-q summary::before { content: "▸"; color: var(--hv-text-muted); transition: transform var(--hv-fast) var(--hv-ease); }
+.pl-q details[open] > summary::before { transform: rotate(90deg); }
+.pl-q details ul { margin: 0 0 10px; color: var(--hv-text-muted); font-size: .86rem; line-height: 1.55; }
+@media (max-width: 480px) {
+    .st-key-pl_interview { padding: var(--hv-space-4) 12px; }
+}
+
 /* The six filter options keep their 44px touch height without extra space between rows */
 @media (pointer: coarse) {
     .st-key-pl_claims [data-testid="stRadio"] [role="radiogroup"] { row-gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pl-claim summary::before, .pl-graph-tech summary::before { transition: none !important; }
-    .st-key-pl_graph, .st-key-pl_graph [data-testid="stPlotlyChart"] { animation: none !important; }
+    .pl-claim summary::before, .pl-graph-tech summary::before, .pl-q summary::before { transition: none !important; }
+    .st-key-pl_graph, .st-key-pl_graph [data-testid="stPlotlyChart"], .st-key-pl_interview { animation: none !important; }
     .st-key-pl_report, .st-key-pl_evidence, .st-key-pl_claims, .pl-loading i { animation: none !important; }
     .pl-facts > div, .pl-signal, .stFormSubmitButton button { transition: none !important; transform: none !important; }
 }
