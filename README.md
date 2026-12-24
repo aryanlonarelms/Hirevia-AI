@@ -1,159 +1,77 @@
-# Hirevia AI 🎯
+# Hirevia AI
 
-**Smarter Resumes. Better Opportunities.**
+**Compare a resume with a job description, inspect the Python code behind a skill claim, and practise explaining it in an interview.**
 
-A Streamlit application using Google Gemini to compare a resume with a job description, identify evidence-backed matches, suggest improvements, visualize skill coverage, and export reports.
+A resume might say “integrated the Gemini API.” Proof Lab can locate a call to `google.genai.Client()` in a public repository. Hirevia then asks what the call returns and when the app sends its prompt. A candidate can follow the code, practise an answer and decide whether to request feedback.
 
-## Features
+## Try the workflow
 
-- Upload PDF (Streamlit upload limit 100 MB) or paste resume text.
-- Gemini-powered classification: matched, uncertain, not demonstrated.
-- Evidence-backed skill cards and requirements-by-category charts.
-- Career strengths, suggested edits and learning roadmap.
-- Download PDF, Markdown or JSON report.
-- Black / beige / crimson branding, branded sidebar and progress tracker.
-- Privacy consent; uploads processed in memory without persistent resume storage.
-- Proof Lab (optional): facts about a public GitHub repository, read through the GitHub REST API without a token. No code is cloned, run or sent to Gemini, and no skill is scored. It can also inspect up to five Python files (100 KB each) with the `ast` module to show which technologies are actually imported or used, with links to the exact lines. Unauthenticated limit: 60 requests per hour per IP address (four per new repository, plus one per analyzed file).
-- Resume Claim Verification (optional, inside Proof Lab): compares the technologies named in your resume with that source evidence. No job description or AI analysis needed.
+| Step | What to do | What to look for |
+| --- | --- | --- |
+| Analyze | Upload a text-based resume PDF and paste a job description. | Review matched skills, uncertain evidence, gaps and suggested improvements. |
+| Proof Lab | Enter a public GitHub repository URL and analyze selected Python files. | Follow a finding to its file and line. Check whether the code imports a library or uses it. |
+| Interview practice | Choose a technology and difficulty. Try an individual question or a five-question mock interview. | Explain the implementation, design choices, debugging and performance tradeoffs. |
+| Review | Save, skip or request feedback before saving an answer. | Review the results and download a PDF with scores and practice tips. |
 
-> **Important:** A 100 MB uploader setting is not a guarantee that a 100 MB PDF can be analyzed. This starter app supports text-based PDFs of at most 30 pages and 24,000 extracted resume characters, with a 12,000-character job description limit. Scanned PDFs need OCR. Coverage = matched requirements / all requirements, not an official ATS score or hiring probability. AI may be wrong; verify output.
+Proof Lab is optional. You can explore a public repository without uploading a resume.
 
-## Start on Windows (PowerShell)
+## How the score works
+
+Gemini evaluates each submitted practice answer on technical accuracy, conceptual understanding, clarity and completeness. Each dimension carries up to 10 points. The app adds the marks and divides by the maximum available for the evaluated answers, then rounds the percentage once.
+
+For example, marks of **9, 9, 10 and 7** give 35 out of 40, displayed as **88%**. If the other four questions were skipped, the dashboard shows **1 of 5 evaluated**. Saved answers without feedback and skipped questions carry no marks. A session with no evaluations shows **Unscored**.
+
+Use the score to pick a topic to revisit. AI feedback can be wrong, and the score cannot predict a hiring decision.
+
+## How it works
+
+- **Resume analysis** uses PyMuPDF to extract text. The app sends resume text and job requirements to Gemini and validates the structured response with Pydantic.
+- **Repository analysis** reads public GitHub metadata and selected Python files. Static analysis traces supported operations without running the repository's code. The evidence graph links findings to the files reviewed.
+- **Question generation** uses local templates tied to detected operations and difficulty. A file reference lets the candidate inspect the evidence.
+- **Mock interviews** keep answers in Streamlit session state. The optional browser timer resets for each question. Expiry leaves the answer editable.
+
+The source review covers up to five selected Python files, with a 100,000-byte limit per file and 500,000 bytes in total. An absent finding can reflect limited coverage. Code alone cannot establish who wrote it or how well someone understands it.
+
+## Run locally
+
+The commands below use Python 3.12 and Windows PowerShell. Run them from the repository root in a fresh checkout.
 
 ```powershell
-cd D:\projects\Hirevia_AI
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml
+py -3.12 -m venv .venv
+& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
 ```
 
-Open `.streamlit/secrets.toml` and replace the placeholder with a **new private Gemini key** from [Google AI Studio](https://aistudio.google.com/app/apikey). Do not post it in chats or commit it to GitHub.
+For AI features, create a local `.streamlit/secrets.toml` file. Replace the placeholder locally and keep this file out of Git.
+
+```toml
+GEMINI_API_KEY = "PASTE_YOUR_GEMINI_KEY_HERE"
+# Optional: set GEMINI_MODEL to a model available to your account.
+```
+
+Start the app and open the local URL shown in the terminal.
 
 ```powershell
-python -m streamlit run app.py
+& ".\.venv\Scripts\python.exe" -m streamlit run app.py
 ```
 
-App opens at http://localhost:8501 (local machine only).
+### Run the tests
 
-## Resume Claim Verification
+```powershell
+& ".\.venv\Scripts\python.exe" -m unittest discover -s tests -t .
+```
 
-1. Upload a resume PDF or paste its text.
-2. In Proof Lab, analyze a public GitHub repository.
-3. Click **Analyze Source Code** on the files you want checked.
+### Deploy on Streamlit Community Cloud
 
-Each technology named in the resume is shown with an exact excerpt and one of five results:
+Choose the repository, the branch you want to deploy and `app.py` as the entry point. Select the Python version used in your tests. Add the Gemini configuration in **Advanced settings → Secrets**. Check the app's visibility and API usage limits before sharing it.
 
-| Result | Meaning |
+[Deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Secrets management](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
+
+## Data and privacy
+
+| Action | Data sent |
 | --- | --- |
-| Implementation detected | A use was traced in the analyzed files. Links point to the commit and line. |
-| Import only | Imported, but no use was traced. |
-| No evidence in analyzed files | Neither imported nor used there. Files that were not selected might. |
-| Unable to analyze | The selected files could not be read, or a local module shadows the library name. |
-| Outside analyzer coverage | The analyzer has no rule for it (for example Docker, React, SQL or REST). This says nothing either way. |
+| Analyze a resume | Extracted resume text and the job description go to Google Gemini with the analysis instructions. |
+| Inspect a repository | The app requests public data from GitHub, including the selected file contents. |
+| Evaluate an answer | After consent, Gemini receives the technology, difficulty, question with the location removed, guidance, answer and scoring instructions. |
 
-Technologies detected in the code but not claimed in the resume are listed separately.
-
-**What it does not tell you.** Code in a repository does not show who wrote it, how proficient or experienced someone is, or whether a resume is truthful. There are no scores or confidence percentages.
-
-**Privacy.** The comparison runs inside the app. It makes no Gemini call and no extra GitHub request, and nothing derived from the resume is stored or cached.
-
-**How skills are recognised.** Fixed text matching, not AI, against the names and aliases in `careerlens/skill_catalog.py`:
-
-- Words that are also ordinary English, names or letters (Go, R, C, Spring, Excel, Swift and others) count only as an item in a skills list.
-- Links and email addresses are ignored.
-- Skills clearly ruled out or only planned ("no experience with Java", "want to learn Kubernetes") are listed as not counted. This is pattern-based, so unusual wording can be missed; check the excerpts.
-- Only English wording is understood, and a skill not in the catalog is not reported at all.
-
-## Interactive Evidence Graph
-
-After **Analyze Source Code**, turn on **Show evidence graph** in Proof Lab. Technologies are on the left and analyzed files on the right.
-
-- A solid green line means a use was traced in that file; a dashed amber line means it is only imported there.
-- Choose a technology (from the list or by selecting its point) to focus on it, and filter by evidence type.
-- **Connections as a list** gives the same information for keyboard and screen reader use, with paths, line numbers, explanations and commit-pinned links.
-- A resume is optional. ◆ marks a technology your resume names; a resume mention never creates a line.
-
-Lines come only from analyzer findings in the selected files. The graph says nothing about who wrote the code or how skilled anyone is. It makes no Gemini call and no extra GitHub request.
-
-## Interview Defense
-
-After **Analyze Source Code**, turn on **Show interview practice** in Proof Lab, pick a technology and a difficulty, and click **Generate questions**.
-
-- Up to five questions, one each on concepts, implementation, design, debugging and optimization.
-- Each shows why it was asked, a link to the line at the analyzed commit, and expandable discussion points.
-- Only technologies with a traced use are offered; imports alone produce no questions. Ones your resume names are listed first. A resume is optional.
-- Changing the repository, files, evidence, resume, technology or difficulty hides the questions.
-
-Questions come from hand-written templates in `careerlens/question_bank.py`, not AI, so the same choices give the same questions. Generating them sends nothing anywhere, and nothing assumes you wrote the code.
-
-### Answer evaluation (optional, uses Gemini)
-
-Pick a question, write up to 2,000 characters, tick the consent box and click **Evaluate my answer**.
-
-- Gemini marks technical accuracy, conceptual understanding, clarity and completeness from 0 to 10. The overall percentage is calculated in the app with equal weights.
-- You also get feedback, strengths, missing concepts, corrections, a sample answer and a follow-up question.
-- **Sent:** the technology, difficulty, question (with the file and line replaced), its guidance, your answer and fixed scoring instructions. The screen shows this text before you send it. Library call names found in the code are part of the question, and anything you type is sent as written.
-- **Not added:** source code, file paths, repository address, resume or job description.
-- One request per click, with no automatic retries, and an 8-second wait between requests. The request uses `store=False`; review Google's data-handling terms as well.
-- Individual practice keeps the latest submission in this browser session. **Clear session** removes it.
-
-### Mock interview
-
-In Interview Defense, select **Mock interview**, choose an optional time target and click **Start mock interview**.
-Work through five questions one at a time. The timer is a reminder. It never submits, skips or locks an answer.
-**Save & next** keeps your answer in this session. Leave the answer blank to skip. You can review saved answers
-after the last question. Skipped or unevaluated answers have no score.
-
-The dashboard shows how many questions were evaluated out of the full interview. The practice score uses
-all four raw marks from each evaluated answer, weighted equally, and rounds the final percentage once
-(half up). With no evaluations, the score is **Unscored**. A measured zero is displayed as **0%**.
-Practice tips use the marks and the first skipped or saved question. They describe this session only.
-
-**Download interview report (PDF)** creates a one-page summary in memory with the topic, difficulty,
-question categories, statuses, marks and suggested exercises. It omits answer text, free-form model feedback,
-repository details and resume data. The dashboard and PDF use no extra API calls.
-
-Each question starts with consent off. **Evaluate my answer** sends only that question's practice payload
-as described above. Navigation, timing, review and restart make no GitHub or Gemini requests.
-Changing modes, difficulty, technology, resume or evidence, hiding practice, discarding the mock or clearing
-the session removes mock progress. This feature does not write answers to disk.
-
-Scores are AI-generated practice feedback, not a hiring recommendation, and can be wrong.
-
-## Tests
-
-```powershell
-python -m unittest discover -s tests -t .
-```
-
-Gemini and GitHub are mocked, so no key or network is needed.
-
-## Upload to GitHub and share
-
-`.gitignore` excludes `secrets.toml`, `.venv/`, and local private files. Check `git status` before every push. If a key was already committed, revoke/rotate the key; simply removing it from the latest commit is not enough.
-
-Deploy using [Streamlit Community Cloud](https://share.streamlit.io/), choose `app.py` as main file, and add `GEMINI_API_KEY = "..."` to the app's private Secrets settings. Your deployed URL is publicly accessible (subject to platform limits). Don't include secrets in screenshots.
-
-## Files
-
-- `app.py`: Streamlit page and session lifecycle.
-- `careerlens/ai.py`: Gemini integration and validated output.
-- `careerlens/models.py`: Pydantic data model.
-- `careerlens/inputs.py`: PDF extraction and input validation.
-- `careerlens/metrics.py`, `charts.py`: coverage and charts.
-- `careerlens/report.py`: PDF, Markdown, JSON reports.
-- `careerlens/styles.py`, `sidebar.py`, `ui.py`, `progress.py`: interface.
-- `careerlens/github_client.py`, `repo_analyzer.py`, `proof_models.py`, `proof_ui.py`, `proof_styles.py`: Proof Lab.
-- `careerlens/source_fetcher.py`, `code_analyzer.py`, `evidence_rules.py`, `source_intelligence.py`, `evidence_models.py`, `evidence_ui.py`: source code evidence.
-- `careerlens/skill_catalog.py`, `resume_skills.py`, `claim_verification.py`, `claim_models.py`, `claim_ui.py`: resume claim verification.
-- `careerlens/graph_data.py`, `graph_ui.py`: interactive evidence graph.
-- `careerlens/question_bank.py`, `interview_questions.py`, `interview_ui.py`: interview practice.
-- `careerlens/answer_models.py`, `answer_evaluation.py`, `answer_ui.py`: AI feedback on an answer.
-- `careerlens/session.py`: session state and reset.
-- `tests/`: automated tests.
-- `.streamlit/config.toml`: app theme + upload limit.
-
-## Notes
-
-Rebuilt from 8 PDF screenshots of a previous Hirevia AI version; this is a functional reconstruction rather than the recovered original source code. Requires internet and a functioning Gemini API key with model access. API usage/quota/cost depend on your Google account.
+The evaluation request omits repository details, source files and resume text unless you include them in your own answer. Use fictional inputs for demos and keep credentials out of answers. The mock interview PDF omits answer text and repository details. Use **Clear session** to reset the app. This does not delete downloaded files or change third-party data policies.
