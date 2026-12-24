@@ -134,10 +134,16 @@ with right:
                        label_visibility="collapsed", key=session.widget_key("job"))
     st.caption(f"{len(job):,} / {MAX_JOB_CHARS:,} characters")
 
-with st.expander("Privacy and data use", expanded=False):
-    st.write("Your resume and job description are sent to Google Gemini for analysis when you click Analyze. "
-             "This app does not save uploads to a persistent database. Avoid uploading sensitive identity documents. "
-             "Review Google's applicable data-handling terms before use.")
+with st.expander("Privacy and data use", expanded=True):
+    st.write(
+        "Your resume and job description are sent to Google Gemini for analysis. "
+        "This app does not save uploads to a persistent database. "
+        "Hirevia AI uses the Gemini API free tier. "
+        "Google may use submitted content to improve its products, "
+        "and human reviewers may review it, subject to applicable terms. "
+        "Please remove personal, sensitive, and confidential information before submitting."
+    )
+    st.markdown("[Google Gemini API Terms](https://ai.google.dev/gemini-api/terms)")
 consent = st.checkbox("I agree to send the supplied resume and job description to Gemini for AI analysis.",
                       key=session.widget_key("consent"))
 missing = missing_requirements(resume, job, consent)
