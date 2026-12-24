@@ -1,6 +1,6 @@
 """Extract PDFs and validate analysis input."""
 import hashlib
-import fitz
+import pymupdf as fitz
 from careerlens.config import (
     MAX_PDF_BYTES, MAX_PAGES, MAX_RESUME_CHARS, MAX_JOB_CHARS,
     MIN_RESUME_CHARS, MIN_JOB_CHARS,
