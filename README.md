@@ -2,20 +2,44 @@
 
 **Compare a resume with a job description, inspect the Python code behind a skill claim, and practise explaining it in an interview.**
 
-A resume might say “integrated the Gemini API.” Proof Lab can locate a call to `google.genai.Client()` in a public repository. Hirevia then asks what the call returns and when the app sends its prompt. A candidate can follow the code, practise an answer and decide whether to request feedback.
+[Open Hirevia AI](https://hirevia-ai.streamlit.app/) · [Run locally](#run-locally) · [Data and privacy](#data-and-privacy)
+
+## Sample walkthrough
+
+A fictional junior analyst built a dashboard in Streamlit. The job asks for Power BI. Hirevia matches four of six requirements and flags Power BI as a gap. The 67% measures how many requirements the resume covers.
+
+![Resume report showing four matches, no uncertain results and two gaps, Power BI and Azure.](docs/screenshots/hirevia-match.jpg)
+
+<details>
+<summary>Trace the Streamlit claim to a Python file</summary>
+
+In Proof Lab, we used [Hirevia's own repository](https://github.com/aryanlonarelms/Hirevia-AI) as a public example. The solid line from Streamlit to `app.py` shows where the analyzer found Streamlit in use. The graph cannot establish who wrote the code.
+
+![Evidence graph connecting Streamlit to app.py, Python to four files and Unittest to a test file.](docs/screenshots/hirevia-evidence.jpg)
+
+</details>
+
+<details>
+<summary>Practise explaining the code in a mock interview</summary>
+
+The first question links to `app.py`, line 7. It asks how `streamlit.set_page_config()` affects the browser tab and page layout. Expand **Answer guidance** to see what to check in the code.
+
+![First of five Streamlit questions with guidance on the page title, icon, layout and sidebar.](docs/screenshots/hirevia-interview.jpg)
+
+</details>
 
 ## Try the workflow
 
 | Step | What to do | What to look for |
 | --- | --- | --- |
-| Analyze | Upload a text-based resume PDF and paste a job description. | Review matched skills, uncertain evidence, gaps and suggested improvements. |
+| Analyze | Upload a text-based resume PDF or paste resume text, then add a job description. | Review matched skills, uncertain evidence, gaps and suggested improvements. |
 | Proof Lab | Enter a public GitHub repository URL and analyze selected Python files. | Follow a finding to its file and line. Check whether the code imports a library or uses it. |
 | Interview practice | Choose a technology and difficulty. Try an individual question or a five-question mock interview. | Explain the implementation, design choices, debugging and performance tradeoffs. |
 | Review | Save, skip or request feedback before saving an answer. | Review the results and download a PDF with scores and practice tips. |
 
 Proof Lab is optional. You can explore a public repository without uploading a resume.
 
-## How the score works
+## How the interview score works
 
 Gemini evaluates each submitted practice answer on technical accuracy, conceptual understanding, clarity and completeness. Each dimension carries up to 10 points. The app adds the marks and divides by the maximum available for the evaluated answers, then rounds the percentage once.
 
